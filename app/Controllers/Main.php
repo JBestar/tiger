@@ -1,0 +1,262 @@
+<?php namespace App\Controllers;
+
+
+class Main extends BaseController
+{
+
+	public function __construct()
+    {
+        
+    }
+
+	public function index()
+	{
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+			$this->response->redirect('Main/bet');
+		}
+	}
+
+
+	public function bet()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+
+        	$siteName = $this->confsite_model->getSiteName(); 
+			echo view('main/bet', array("site_name"=>$siteName));		
+		}
+	}
+
+	
+	public function bet_list()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+			
+        	$siteName = $this->confsite_model->getSiteName(); 
+			
+			$uid = $this->session->uid;
+            $objMember = $this->member_model->getByUid($uid);
+
+			echo view('main/sub_header', array("site_name"=>$siteName));
+			echo view('main/bet_list', array("game"=>$objMember->mb_game));		
+			echo view('main/sub_footer');	
+		}
+	}
+
+	
+	public function acc_list()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+
+        	$siteName = $this->confsite_model->getSiteName(); 
+
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/acc_list');		
+			echo view('main/sub_footer');	
+		}	
+	}
+
+	public function game_result()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+ 
+        	$siteName = $this->confsite_model->getSiteName(); 
+			
+			$uid = $this->session->uid;
+            $objMember = $this->member_model->getByUid($uid);
+
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/game_result', array("game"=>$objMember->mb_game));			
+			echo view('main/sub_footer');
+		}
+	}
+
+
+	public function charge()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+
+        	$siteName = $this->confsite_model->getSiteName(); 
+			
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/charge');		
+			echo view('main/sub_footer');
+		}
+	}
+
+	public function exchange()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+ 
+        	$siteName = $this->confsite_model->getSiteName(); 
+			
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/exchange');		
+			echo view('main/sub_footer');
+		}
+	}
+	
+	public function money_log()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+ 
+        	$siteName = $this->confsite_model->getSiteName(); 
+
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/money_log');		
+			echo view('main/sub_footer');
+		}
+	}
+
+	public function qna()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+
+        	$siteName = $this->confsite_model->getSiteName(); 
+			
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/qna');		
+			echo view('main/sub_footer');
+		}
+	}
+
+	public function qna_view()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+			$notice_id = intval($this->request->getVar('no'));
+
+			$uid = $this->session->uid;
+			$objMember = $this->member_model->getByUid($uid);
+
+			$objNotice = $this->notice_model->getById($notice_id, NOTICE_TYPE_QNA);
+			if(is_null($objMember) || is_null($objNotice) ){
+				$objNotice = null;
+			} else if($objNotice->notice_send_uid != $objMember->mb_uid){
+				$objNotice = null;
+			} else {
+				$objNotice->notice_send_name = $objMember->mb_nickname;
+
+				if($objNotice->notice_send_read == 0 && $objNotice->notice_answer_state == 1)
+					$this->notice_model->readById($notice_id, true);
+			}
+
+        	$siteName = $this->confsite_model->getSiteName(); 
+
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/qna_view', array("notice"=>$objNotice));		
+			echo view('main/sub_footer');
+		}
+	}
+
+	public function memo()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+
+        	$siteName = $this->confsite_model->getSiteName(); 
+			
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/memo');		
+			echo view('main/sub_footer');
+		}
+
+	}
+
+	public function memo_view()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+			$notice_id = intval($this->request->getVar('no'));
+
+			$uid = $this->session->uid;
+			$objMember = $this->member_model->getByUid($uid);
+
+			$objNotice = $this->notice_model->getById($notice_id, NOTICE_TYPE_MSG);
+			if(is_null($objMember) || is_null($objNotice) ){
+				$objNotice = null;
+			} else if($objNotice->notice_recv_uid != $objMember->mb_uid){
+				$objNotice = null;
+			} else {
+				if($objNotice ->notice_recv_read == 0)
+					$this->notice_model->readById($notice_id, false);
+			}
+
+        	$siteName = $this->confsite_model->getSiteName(); 
+			
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/memo_view', array("notice"=>$objNotice));				
+			echo view('main/sub_footer');
+		}
+	}
+
+	public function mypage()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+			$uid = $this->session->uid;
+            $objMember = $this->member_model->getByUid($uid);
+
+			$objUser = new \StdClass;
+			$objUser->mb_uid = $objMember->mb_uid;
+			$objUser->mb_nickname = $objMember->mb_nickname;
+			$objUser->mb_money = $objMember->mb_money;
+			$objUser->mb_point = $objMember->mb_point;
+
+        	$siteName = $this->confsite_model->getSiteName(); 
+			
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/mypage', array("member"=>$objUser));		
+			echo view('main/sub_footer');
+		}
+	}
+
+
+}

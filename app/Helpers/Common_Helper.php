@@ -1,0 +1,319 @@
+<?php
+
+  	function is_login(){ 
+      if(!isset($_SESSION['logged_in']))
+        return false;
+      else if($_SESSION['logged_in']==TRUE)
+        return true;
+      else return false;  
+  	}
+
+
+
+    function getCaptchaFiles($dir, &$arrInfo)
+    {
+      if (substr($dir, strlen($dir)-1, 1) != DIRECTORY_SEPARATOR)
+          $dir .= DIRECTORY_SEPARATOR;
+
+      if(!file_exists($dir)){
+        return;
+      }
+
+      if ($handle = opendir($dir))
+      {
+          while ($obj = readdir($handle))
+          {
+              if ($obj != '.' && $obj != '..')
+              {
+                  if (is_file($dir.$obj) && strlen($obj) > 4)
+                  {
+                    if( strtoLower(substr($obj, strlen($obj)-4, 4)) === ".jpg")
+                      array_push($arrInfo, substr($obj, 0, strlen($obj)-4));
+                  }                  
+              }
+          }
+
+          closedir($handle);
+      }
+    
+    }
+
+
+    function getPbRoundInfo($gameId){
+
+      $tmNow = time();
+      if($gameId == GAME_POWERBALL)
+        $tmNow += TM_OFFSET;
+
+      $nYear = date("Y",$tmNow);
+      $nMonth = date("m",$tmNow);
+      $nDay = date("d",$tmNow);
+
+      $nHour = date("G",$tmNow);
+      $nMin = date("i",$tmNow);
+      //$second = date("s",$tmNow);
+
+      $nSumMinutes = $nHour * 60 + $nMin;
+      $nRoundNo = floor($nSumMinutes / 5) ;
+      $nRoundNo = $nRoundNo % 288 + 1;
+      $arrRoundInfo['round_no'] = $nRoundNo;
+
+      $strDate = "";
+      if($nSumMinutes < 1440){
+        $strDate = date( 'Y-m-d', $tmNow );
+      }
+      else {
+        $strDate = date('Y-m-d', strtotime("+1 day", $tmNow));
+      }
+
+      $arrRoundInfo['round_date'] = $strDate;
+
+      $nSumMinutes = $nRoundNo * 5;
+      $nHour = $nSumMinutes / 60;
+      $nHour = floor($nHour);
+      $nMinute = $nSumMinutes % 60;
+
+      //현재시간설정      
+      $tmRoundCurrent = date("Y-m-d H:i:s", $tmNow);        
+      $arrRoundInfo['round_current'] = $tmRoundCurrent;
+
+      //회차 마감시간설정
+      $strRoundEnd = $strDate." ".$nHour.":".$nMinute.":"."0";
+      $tmRoundEnd = strtotime($strRoundEnd);
+      $arrRoundInfo['round_end'] = date("Y-m-d H:i:s", $tmRoundEnd);
+      
+      //회차 시작시간설정
+      $tmRoundStart = strtotime("-5 minutes", $tmRoundEnd);
+      $arrRoundInfo['round_start'] = date("Y-m-d H:i:s", $tmRoundStart);
+      
+      return $arrRoundInfo;
+    }
+    
+    //회차시작시간과 마감시간, 배팅초과시간 계산하는 함수-파워볼
+    function getPbRoundTimes($objConfPb){
+
+          
+      $tmNow = time();
+      if($objConfPb->game_id == GAME_POWERBALL)
+        $tmNow += TM_OFFSET;
+
+      $nYear = date("Y",$tmNow);
+      $nMonth = date("m",$tmNow);
+      $nDay = date("d",$tmNow);
+
+      $nHour = date("G",$tmNow);
+      $nMin = date("i",$tmNow);
+
+      $nSumMinutes = $nHour * 60 + $nMin ;
+      $nRoundNo = floor($nSumMinutes / 5) ;
+      $nRoundNo = $nRoundNo % 288 + 1;
+      $arrRoundInfo['round_no'] = $nRoundNo;
+
+      $strDate = "";
+      if($nSumMinutes < 1440){
+        $strDate = date( 'Y-m-d', $tmNow );
+      }
+      else {
+        $strDate = date('Y-m-d', strtotime("+1 day", $tmNow));
+      }
+
+      $arrRoundInfo['round_date'] = $strDate;
+
+      $nSumMinutes = $nRoundNo * 5 ;
+      $nHour = $nSumMinutes / 60;
+      $nHour = floor($nHour);
+      $nMinute = $nSumMinutes % 60;
+
+      //현재시간설정      
+      $tmRoundCurrent = date("Y-m-d H:i:s", $tmNow);        
+      $arrRoundInfo['round_current'] = $tmRoundCurrent;
+
+      //회차 마감시간설정
+      $strRoundEnd = $strDate." ".$nHour.":".$nMinute.":"."0";
+      $tmRoundEnd = strtotime($strRoundEnd);
+      $arrRoundInfo['round_end'] = date("Y-m-d H:i:s", $tmRoundEnd);
+      
+      //회차 시작시간설정
+      $tmRoundStart = strtotime("-5 minutes", $tmRoundEnd);
+      $arrRoundInfo['round_start'] = date("Y-m-d H:i:s", $tmRoundStart);
+      
+      $tmBetEnd = 0;
+      //베팅 마감시간설정
+      if($objConfPb->game_time_countdown >= 20 && $objConfPb->game_time_countdown <= 280 ) {
+        //$objConfPb->game_time_countdown += 5;
+        $tmBetEnd = strtotime("-".$objConfPb->game_time_countdown." seconds", $tmRoundEnd);      
+      } else $tmBetEnd = strtotime("-1 minutes", $tmRoundEnd); 
+
+      $arrRoundInfo['round_bet_end'] = date("Y-m-d H:i:s", $tmBetEnd);
+      
+      return $arrRoundInfo;
+    }
+
+
+    //회차번호로부터 배팅가능성 계산하는 함수
+    function isEnablePbBet(&$arrBetData, $objUser, $objConfPb, $arrRoundData, $arrBetStatist){
+
+      //0:오유 1:정상 2:유저베팅차단 3:전체베팅차단 4:최소금액오류 5:최대금액오류 6:보유머니 부족 7:회차오류 8:단폴한도 9:조합한도 10:회차한도
+      if(is_null( $objConfPb)) return 0;
+      if(is_null( $objUser)) return 0;
+
+      if (!array_key_exists("round_no", $arrBetData)) return 0;
+
+      //게임 베팅가능성
+      if($objConfPb->game_bet_permit == 0) return 3;
+
+      //유저 베팅 가능성
+      if($objUser->mb_state_active == 0 || $objUser->mb_state_delete == 1 
+            || $objUser->emp_state_active != 1) 
+        return 2;
+      
+      //배팅요청정보 검사
+      if($arrBetData['round_id'] < 1 ) return 0;
+      if($arrBetData['mode'] < 0 || ($arrBetData['mode'] > 24 && $arrBetData['mode'] < 33) || $arrBetData['mode'] > 50) return 0;
+      if($arrBetData['amount'] < 1) return 0;
+
+      //금액 조건 검사
+      if($arrBetData['amount'] > $objUser->mb_money)  return 6;
+      if($arrBetData['amount'] < $objConfPb->game_min_bet_money)  return 4;
+            
+      $tmRoundCurrent = strtotime($arrRoundData['round_current']);
+      $tmRoundStart = strtotime($arrRoundData['round_start']);
+      $tmRoundEnd = strtotime("+5 minutes", $tmRoundStart);
+      //베팅 마감시간
+      if($objConfPb->game_time_countdown >= 20)
+      {
+        $tmRoundBetEnd = strtotime("-".$objConfPb->game_time_countdown." seconds", $tmRoundEnd);      
+      } else $tmRoundBetEnd = strtotime("-30 seconds", $tmRoundEnd);      
+    
+      //현재 회차가 배팅가능한 시간이 아니라면   
+      if($tmRoundCurrent < $tmRoundStart || $tmRoundCurrent > $tmRoundBetEnd){
+          return 0;        
+      }
+
+      $strRatio = "0";
+      $nMode = (int)($arrBetData['mode']);
+      $bMix = false;
+      switch ($nMode) {
+        case 0: $strRatio = $objConfPb->game_ratio_1; $arrBetData['target'] = 'P'; break;
+        case 1: $strRatio = $objConfPb->game_ratio_1; $arrBetData['target'] = 'B'; break;
+        case 2: $strRatio = $objConfPb->game_ratio_2; $arrBetData['target'] = 'P'; break;
+        case 3: $strRatio = $objConfPb->game_ratio_2; $arrBetData['target'] = 'B'; break;
+        case 4: $strRatio = $objConfPb->game_ratio_9; $arrBetData['target'] = 'PP'; $bMix = true; break;
+        case 5: $strRatio = $objConfPb->game_ratio_10; $arrBetData['target'] = 'PB'; $bMix = true; break;
+        case 6: $strRatio = $objConfPb->game_ratio_11; $arrBetData['target'] = 'BP'; $bMix = true; break;
+        case 7: $strRatio = $objConfPb->game_ratio_12; $arrBetData['target'] = 'BB'; $bMix = true; break;
+        case 8: $strRatio = $objConfPb->game_ratio_13; $arrBetData['target'] = 'L'; break;
+        case 9: $strRatio = $objConfPb->game_ratio_14; $arrBetData['target'] = 'M'; break;
+        case 10: $strRatio = $objConfPb->game_ratio_15; $arrBetData['target'] = 'S'; break;
+        case 11: $strRatio = $objConfPb->game_ratio_16; $arrBetData['target'] = 'PL'; $bMix = true; break;
+        case 12: $strRatio = $objConfPb->game_ratio_17; $arrBetData['target'] = 'PM'; $bMix = true; break;
+        case 13: $strRatio = $objConfPb->game_ratio_18; $arrBetData['target'] = 'PS'; $bMix = true; break;
+        case 14: $strRatio = $objConfPb->game_ratio_19; $arrBetData['target'] = 'BL'; $bMix = true; break;
+        case 15: $strRatio = $objConfPb->game_ratio_20; $arrBetData['target'] = 'BM'; $bMix = true; break;
+        case 16: $strRatio = $objConfPb->game_ratio_21; $arrBetData['target'] = 'BS'; $bMix = true; break;
+
+        case 17: $strRatio = $objConfPb->game_ratio_3; $arrBetData['target'] = 'P'; break;
+        case 18: $strRatio = $objConfPb->game_ratio_3; $arrBetData['target'] = 'B'; break;
+        case 19: $strRatio = $objConfPb->game_ratio_4; $arrBetData['target'] = 'P'; break;
+        case 20: $strRatio = $objConfPb->game_ratio_4; $arrBetData['target'] = 'B'; break;
+        case 21: $strRatio = $objConfPb->game_ratio_5; $arrBetData['target'] = 'PP'; $bMix = true; break;
+        case 22: $strRatio = $objConfPb->game_ratio_6; $arrBetData['target'] = 'PB'; $bMix = true; break;
+        case 23: $strRatio = $objConfPb->game_ratio_7; $arrBetData['target'] = 'BP'; $bMix = true; break;
+        case 24: $strRatio = $objConfPb->game_ratio_8; $arrBetData['target'] = 'BB'; $bMix = true; break;
+        
+        case 33:
+        case 34:
+        case 35:
+        case 36:
+        case 37:
+        case 38:
+        case 39:  
+        case 40: $strRatio = $objConfPb->game_ratio_22; $arrBetData['target'] = 'PPP'; $bMix = true; break;
+        case 41:
+        case 42:
+        case 43:
+        case 44:
+        case 45:
+        case 46:
+        case 47:
+        case 48:
+        case 49:
+        case 50: $strRatio = $objConfPb->game_ratio_23; $arrBetData['target'] = 'Q'; break;
+          
+        default: break;
+      }
+      
+      if(floatval($strRatio) < 1)   
+        return 0;
+      $arrBetData['ratio'] = $strRatio;
+
+       //단폴
+       if(!$bMix && $objUser->mb_limit_single > 0){
+        if( ($arrBetStatist[0] + $arrBetData['amount']) > $objUser->mb_limit_single )
+            return 8;
+        }
+        //조합
+        if($bMix && $objUser->mb_limit_mix > 0){
+          if( ($arrBetStatist[1] + $arrBetData['amount']) > $objUser->mb_limit_mix )
+              return 9;
+        }
+        //회차
+        if($objUser->mb_limit_round > 0){
+            if( ($arrBetStatist[2] + $arrBetData['amount']) > $objUser->mb_limit_round )
+                return 10;
+        }
+
+      return 1;
+    }
+
+
+    
+    function calcRoundId($objLastRound, &$arrRoundData) {
+      $iResult = 0;   //0:비정상 1:정상
+      if($objLastRound->round_date == $arrRoundData['round_date']){
+        $arrRoundData['round_id'] = $objLastRound->round_fid + $arrRoundData['round_no'] - $objLastRound->round_num;
+        $iResult = 1;
+        
+      } else if($objLastRound->round_date < $arrRoundData['round_date']){
+        
+        $date1 = date_create($objLastRound->round_date);
+        $date2 = date_create($arrRoundData['round_date']);
+        
+        $dtDiff = date_diff($date1, $date2);
+        $nRoundDiff = $dtDiff->days*288 + $arrRoundData['round_no'] - $objLastRound->round_num;
+        $arrRoundData['round_id'] = $objLastRound->round_fid + $nRoundDiff;
+        //if($nRoundDiff > 0 && $nRoundDiff < 300)
+        //  $iResult = 1;
+        
+      } else {
+        $arrRoundData['round_id'] = $objLastRound->round_fid + 1;
+      }
+      return $iResult;
+    }
+
+    function InValidBetTime($arrRoundData){
+      $tmRoundCurrent = strtotime($arrRoundData['round_current']);
+      $tmRoundStart = strtotime($arrRoundData['round_start']);
+      $tmRoundBetEnd = strtotime($arrRoundData['round_bet_end']);
+      
+      //현재 회차가 배팅가능한 시간이 아니라면   
+      if($tmRoundCurrent < $tmRoundStart || $tmRoundCurrent > $tmRoundBetEnd){
+          return true;        
+      }
+      return false;
+    }
+
+    function InvalidGameTime(){
+
+      $tmNow = time()+TM_OFFSET;
+      
+      $nHour = date("G",$tmNow);
+      $nMin = date("i",$tmNow);
+
+      $nMinSum = $nHour * 60 + $nMin;
+      if($nMinSum <= 365)
+        return true;
+      return false;
+
+    }
+?>
