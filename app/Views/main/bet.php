@@ -21,7 +21,7 @@
 	    <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
         <script src="/assets/js/lib/jquery-ui-1.12.1.min.js"></script>	
         <script src="/assets/js/lib/fontawesome.js"></script>
-        <script src="/assets/js/util_v2.js"></script>
+        <script src="/assets/js/util.js"></script>
     </head>
 
     <body style="margin:0px; padding:0px; background-color:#b5e0f1;">
@@ -396,7 +396,7 @@
             -->
         </div>
 
-        <script src="/assets/js/bet_v2.js"></script>
+        <script src="/assets/js/bet.js"></script>
 
         <div id="divBottomContent" style="position:relative; width:100%; height:40px; line-height:40px; background-color:#383838; margin-top: 20px; text-align: center; color: #fefefe; font-size: 14px; font-weight: normal;">
             Copy rights ...

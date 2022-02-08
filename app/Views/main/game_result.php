@@ -74,6 +74,6 @@
         </div>
 
         
-        <script src="/assets/js/game_result_v2.js"></script>
+        <script src="/assets/js/game_result.js"></script>
 
         

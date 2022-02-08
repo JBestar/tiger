@@ -61,4 +61,4 @@
             </table>
         </div>
 
-        <script src="/assets/js/bet_list_v2.js"></script>
+        <script src="/assets/js/bet_list.js"></script>

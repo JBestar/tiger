@@ -18,7 +18,7 @@ class Member_Model extends Model {
 
         $this->mTbColumn = ['mb_fid', 'mb_uid', 'mb_level', 'mb_emp_fid', 'mb_nickname', 
             'mb_money', 'mb_point', 'mb_time_join', 'mb_time_last', 'mb_ip_last', 'mb_game_pb_ratio', 
-            'mb_state_active', 'mb_state_delete', 'mb_limit_round', 'mb_limit_single', 'mb_limit_mix', 'mb_game'];
+            'mb_state_active', 'mb_state_delete', 'mb_limit_round', 'mb_limit_single', 'mb_limit_mix', 'mb_game', 'mb_rest'];
     }
 
     public function getByFid($fid){
@@ -178,6 +178,27 @@ class Member_Model extends Model {
             return NULL;
         }
         return NULL;
+    }
+
+    public function restMember($objMember)
+    {
+
+        if(is_null($objMember))
+            return false;
+
+        if( $objMember->mb_level != LEVEL_EMPLOYEE)
+            return false;
+
+        $objEmp = $this->getByFid($objMember->mb_emp_fid);
+
+        if(is_null($objEmp))
+            return false;
+
+        if($objEmp->mb_rest == 1 && $objEmp->mb_level == LEVEL_AGENCY)
+            return true;
+    
+        return false;
+
     }
 
     public function permittedMember($objMember)

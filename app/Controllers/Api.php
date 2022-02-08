@@ -51,7 +51,7 @@ class Api extends BaseController
 		} else if( !$this->member_model->permittedMember($objMember) ){	//차단
 			$arrResult['code'] = RESULT_STOP;
 			$arrResult['status'] = STATUS_FAIL;
-		} else if($this->confsite_model->IsMaintain()){
+		} else if($this->confsite_model->IsMaintain() || $this->member_model->restMember($objMember)){
 			$arrResult['code'] = RESULT_MAINTAIN;
 			$arrResult['status'] = STATUS_FAIL;
 		}
@@ -116,7 +116,7 @@ class Api extends BaseController
             $bPermit = true;
 			if(is_null($objMember))
 				$bPermit = false;
-			else if($this->confsite_model->IsMaintain())
+			else if($this->confsite_model->IsMaintain() || $this->member_model->restMember($objMember) )
 				$bPermit = false;
 			else if( !$this->member_model->permittedMember($objMember) )
 				$bPermit = false;

@@ -15,7 +15,7 @@
 	    <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
         <script src="/assets/js/lib/fontawesome.js"></script>
 
-        <script src="/assets/js/util_v2.js"></script>
+        <script src="/assets/js/util.js"></script>
     </head>
 
     <body>
