@@ -237,44 +237,44 @@
                 <div class="divBetTitle" style="position:absolute; left:840px; top:697px; width:358px; text-align:center">파워볼 번호</div>
                 <div id="divBetTypeNew_41" class="btnGameSelect" style="position:absolute; left:840px; top:737px; width:66px;" onclick="setBetType(41);">
                     <div class="divMarkBig" style="font-size:24px;">0</div>
-                    <div class="divMarkRate" id="spanBetRate_41">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_41">9.00</div>
                 </div>
                 <div id="divBetTypeNew_42" class="btnGameSelect" style="position:absolute; left:912px; top:737px; width:66px;" onclick="setBetType(42);">
                     <div class="divMarkBig" style="font-size:24px;">1</div>
-                    <div class="divMarkRate" id="spanBetRate_42">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_42">9.00</div>
                 </div>
                 <div id="divBetTypeNew_43" class="btnGameSelect" style="position:absolute; left:984px; top:737px; width:66px;" onclick="setBetType(43);">
                     <div class="divMarkBig" style="font-size:24px;">2</div>
-                    <div class="divMarkRate" id="spanBetRate_43">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_43">9.00</div>
                 </div>
                 <div id="divBetTypeNew_44" class="btnGameSelect" style="position:absolute; left:1056px; top:737px; width:66px;" onclick="setBetType(44);">
                     <div class="divMarkBig" style="font-size:24px;">3</div>
-                    <div class="divMarkRate" id="spanBetRate_44">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_44">9.00</div>
                 </div>
                 <div id="divBetTypeNew_45" class="btnGameSelect" style="position:absolute; left:1130px; top:737px; width:66px;" onclick="setBetType(45);">
                     <div class="divMarkBig" style="font-size:24px;">4</div>
-                    <div class="divMarkRate" id="spanBetRate_45">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_45">9.00</div>
                 </div>
 
                 <div id="divBetTypeNew_46" class="btnGameSelect" style="position:absolute; left:840px; top:815px; width:66px;" onclick="setBetType(46);">
                     <div class="divMarkBig" style="font-size:24px;">5</div>
-                    <div class="divMarkRate" id="spanBetRate_46">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_46">9.00</div>
                 </div>
                 <div id="divBetTypeNew_47" class="btnGameSelect" style="position:absolute; left:912px; top:815px; width:66px;" onclick="setBetType(47);">
                     <div class="divMarkBig" style="font-size:24px;">6</div>
-                    <div class="divMarkRate" id="spanBetRate_47">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_47">9.00</div>
                 </div>
                 <div id="divBetTypeNew_48" class="btnGameSelect" style="position:absolute; left:984px; top:815px; width:66px;" onclick="setBetType(48);">
                     <div class="divMarkBig" style="font-size:24px;">7</div>
-                    <div class="divMarkRate" id="spanBetRate_48">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_48">9.00</div>
                 </div>
                 <div id="divBetTypeNew_49" class="btnGameSelect" style="position:absolute; left:1056px; top:815px; width:66px;" onclick="setBetType(49);">
                     <div class="divMarkBig" style="font-size:24px;">8</div>
-                    <div class="divMarkRate" id="spanBetRate_49">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_49">9.00</div>
                 </div>
                 <div id="divBetTypeNew_50" class="btnGameSelect" style="position:absolute; left:1130px; top:815px; width:66px;" onclick="setBetType(50);">
                     <div class="divMarkBig" style="font-size:24px;">9</div>
-                    <div class="divMarkRate" id="spanBetRate_50">7.00</div>
+                    <div class="divMarkRate" id="spanBetRate_50">9.00</div>
                 </div>
 
                 <!--
