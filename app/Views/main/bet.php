@@ -396,7 +396,7 @@
             -->
         </div>
 
-        <script src="/assets/js/bet.js"></script>
+        <script src="/assets/js/bet.js?v=1"></script>
 
         <div id="divBottomContent" style="position:relative; width:100%; height:40px; line-height:40px; background-color:#383838; margin-top: 20px; text-align: center; color: #fefefe; font-size: 14px; font-weight: normal;">
             Copy rights ...

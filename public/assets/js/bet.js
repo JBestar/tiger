@@ -364,7 +364,7 @@ function reqBet() {
         type: 'post',
         dataType: "json",
         success: function(jResult) {
-            // console.log(jResult);
+            console.log(jResult);
 
             if (jResult.status == "success") {
                 initBet();
@@ -385,6 +385,10 @@ function reqBet() {
                     showAlert("조합한도를 초과하셧습니다.");
                 else if (jResult.data == 10)
                     showAlert("회차한도를 초과하셧습니다.");
+                else if (jResult.data == 11)
+                    showAlert("3조합한도를 초과하셧습니다.");
+                else if (jResult.data == 12)
+                    showAlert("숫자한도를 초과하셧습니다.");
                 else
                     showAlert("배팅이 실패되었습니다.");
             } else if (jResult.status == "logout") {
@@ -392,7 +396,7 @@ function reqBet() {
             }
         },
         error: function(request, status, error) {
-            // console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
+            console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
         }
 
     });

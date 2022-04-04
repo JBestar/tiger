@@ -151,9 +151,9 @@
 
 
     //회차번호로부터 배팅가능성 계산하는 함수
-    function isEnablePbBet(&$arrBetData, $objUser, $objConfPb, $arrRoundData, $arrBetStatist){
+    function isEnablePbBet(&$arrBetData, $objUser, $objConfPb, $arrRoundData){
 
-      //0:오유 1:정상 2:유저베팅차단 3:전체베팅차단 4:최소금액오류 5:최대금액오류 6:보유머니 부족 7:회차오류 8:단폴한도 9:조합한도 10:회차한도
+      //0:오유 1:정상 2:유저베팅차단 3:전체베팅차단 4:최소금액오류 5:최대금액오류 6:보유머니 부족 7:회차오류 8:단폴한도 9:조합한도 10:회차한도 11:3조합한도, 12:숫자한도
       if(is_null( $objConfPb)) return 0;
       if(is_null( $objUser)) return 0;
 
@@ -192,34 +192,34 @@
 
       $strRatio = "0";
       $nMode = (int)($arrBetData['mode']);
-      $bMix = false;
+      $iType = 0;
       switch ($nMode) {
         case 0: $strRatio = $objConfPb->game_ratio_1; $arrBetData['target'] = 'P'; break;
         case 1: $strRatio = $objConfPb->game_ratio_1; $arrBetData['target'] = 'B'; break;
         case 2: $strRatio = $objConfPb->game_ratio_2; $arrBetData['target'] = 'P'; break;
         case 3: $strRatio = $objConfPb->game_ratio_2; $arrBetData['target'] = 'B'; break;
-        case 4: $strRatio = $objConfPb->game_ratio_9; $arrBetData['target'] = 'PP'; $bMix = true; break;
-        case 5: $strRatio = $objConfPb->game_ratio_10; $arrBetData['target'] = 'PB'; $bMix = true; break;
-        case 6: $strRatio = $objConfPb->game_ratio_11; $arrBetData['target'] = 'BP'; $bMix = true; break;
-        case 7: $strRatio = $objConfPb->game_ratio_12; $arrBetData['target'] = 'BB'; $bMix = true; break;
+        case 4: $strRatio = $objConfPb->game_ratio_9; $arrBetData['target'] = 'PP'; $iType = 1; break;
+        case 5: $strRatio = $objConfPb->game_ratio_10; $arrBetData['target'] = 'PB'; $iType = 1; break;
+        case 6: $strRatio = $objConfPb->game_ratio_11; $arrBetData['target'] = 'BP'; $iType = 1; break;
+        case 7: $strRatio = $objConfPb->game_ratio_12; $arrBetData['target'] = 'BB'; $iType = 1; break;
         case 8: $strRatio = $objConfPb->game_ratio_13; $arrBetData['target'] = 'L'; break;
         case 9: $strRatio = $objConfPb->game_ratio_14; $arrBetData['target'] = 'M'; break;
         case 10: $strRatio = $objConfPb->game_ratio_15; $arrBetData['target'] = 'S'; break;
-        case 11: $strRatio = $objConfPb->game_ratio_16; $arrBetData['target'] = 'PL'; $bMix = true; break;
-        case 12: $strRatio = $objConfPb->game_ratio_17; $arrBetData['target'] = 'PM'; $bMix = true; break;
-        case 13: $strRatio = $objConfPb->game_ratio_18; $arrBetData['target'] = 'PS'; $bMix = true; break;
-        case 14: $strRatio = $objConfPb->game_ratio_19; $arrBetData['target'] = 'BL'; $bMix = true; break;
-        case 15: $strRatio = $objConfPb->game_ratio_20; $arrBetData['target'] = 'BM'; $bMix = true; break;
-        case 16: $strRatio = $objConfPb->game_ratio_21; $arrBetData['target'] = 'BS'; $bMix = true; break;
+        case 11: $strRatio = $objConfPb->game_ratio_16; $arrBetData['target'] = 'PL'; $iType = 1; break;
+        case 12: $strRatio = $objConfPb->game_ratio_17; $arrBetData['target'] = 'PM'; $iType = 1; break;
+        case 13: $strRatio = $objConfPb->game_ratio_18; $arrBetData['target'] = 'PS'; $iType = 1; break;
+        case 14: $strRatio = $objConfPb->game_ratio_19; $arrBetData['target'] = 'BL'; $iType = 1; break;
+        case 15: $strRatio = $objConfPb->game_ratio_20; $arrBetData['target'] = 'BM'; $iType = 1; break;
+        case 16: $strRatio = $objConfPb->game_ratio_21; $arrBetData['target'] = 'BS'; $iType = 1; break;
 
         case 17: $strRatio = $objConfPb->game_ratio_3; $arrBetData['target'] = 'P'; break;
         case 18: $strRatio = $objConfPb->game_ratio_3; $arrBetData['target'] = 'B'; break;
         case 19: $strRatio = $objConfPb->game_ratio_4; $arrBetData['target'] = 'P'; break;
         case 20: $strRatio = $objConfPb->game_ratio_4; $arrBetData['target'] = 'B'; break;
-        case 21: $strRatio = $objConfPb->game_ratio_5; $arrBetData['target'] = 'PP'; $bMix = true; break;
-        case 22: $strRatio = $objConfPb->game_ratio_6; $arrBetData['target'] = 'PB'; $bMix = true; break;
-        case 23: $strRatio = $objConfPb->game_ratio_7; $arrBetData['target'] = 'BP'; $bMix = true; break;
-        case 24: $strRatio = $objConfPb->game_ratio_8; $arrBetData['target'] = 'BB'; $bMix = true; break;
+        case 21: $strRatio = $objConfPb->game_ratio_5; $arrBetData['target'] = 'PP'; $iType = 1; break;
+        case 22: $strRatio = $objConfPb->game_ratio_6; $arrBetData['target'] = 'PB'; $iType = 1; break;
+        case 23: $strRatio = $objConfPb->game_ratio_7; $arrBetData['target'] = 'BP'; $iType = 1; break;
+        case 24: $strRatio = $objConfPb->game_ratio_8; $arrBetData['target'] = 'BB'; $iType = 1; break;
         
         case 33:
         case 34:
@@ -228,7 +228,7 @@
         case 37:
         case 38:
         case 39:  
-        case 40: $strRatio = $objConfPb->game_ratio_22; $arrBetData['target'] = 'PPP'; $bMix = true; break;
+        case 40: $strRatio = $objConfPb->game_ratio_22; $arrBetData['target'] = 'PPP'; $iType = 2; break;
         case 41:
         case 42:
         case 43:
@@ -238,7 +238,7 @@
         case 47:
         case 48:
         case 49:
-        case 50: $strRatio = $objConfPb->game_ratio_23; $arrBetData['target'] = 'Q'; break;
+        case 50: $strRatio = $objConfPb->game_ratio_23; $arrBetData['target'] = 'Q'; $iType = 3; break;
           
         default: break;
       }
@@ -246,20 +246,35 @@
       if(floatval($strRatio) < 1)   
         return 0;
       $arrBetData['ratio'] = $strRatio;
+      $arrBetData['type'] = $iType;
 
+      return 1;
+    }
+
+    function isLimitAmount($arrBetData, $objUser, $arrBetStatist){
        //단폴
-       if(!$bMix && $objUser->mb_limit_single > 0){
-        if( ($arrBetStatist[0] + $arrBetData['amount']) > $objUser->mb_limit_single )
+       if($arrBetData['type'] == 0 ){
+        if( $objUser->mb_limit_single > 0 && ($arrBetStatist[0] + $arrBetData['amount']) > $objUser->mb_limit_single )
             return 8;
         }
-        //조합
-        if($bMix && $objUser->mb_limit_mix > 0){
-          if( ($arrBetStatist[1] + $arrBetData['amount']) > $objUser->mb_limit_mix )
+        //2조합
+        else if($arrBetData['type'] == 1){
+          if( $objUser->mb_limit_mix > 0 && ($arrBetStatist[0] + $arrBetData['amount']) > $objUser->mb_limit_mix )
               return 9;
+        }
+        //3조합
+        else if($arrBetData['type'] == 2 ){
+          if( $objUser->mb_limit_three > 0 && ($arrBetStatist[0] + $arrBetData['amount']) > $objUser->mb_limit_three )
+              return 11;
+        }
+        //숫자
+        else if($arrBetData['type'] == 3 ){
+          if( $objUser->mb_limit_digit > 0 && ($arrBetStatist[0] + $arrBetData['amount']) > $objUser->mb_limit_digit )
+              return 12;
         }
         //회차
         if($objUser->mb_limit_round > 0){
-            if( ($arrBetStatist[2] + $arrBetData['amount']) > $objUser->mb_limit_round )
+            if( ($arrBetStatist[1] + $arrBetData['amount']) > $objUser->mb_limit_round )
                 return 10;
         }
 

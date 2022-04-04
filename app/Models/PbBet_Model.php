@@ -133,32 +133,62 @@ class PbBet_Model extends Model {
         
     }
     
-    function getBetStatist($objUser, $arrRoundData, $gameId = -1){
-        $arrBetSum = [0, 0, 0];
+    function getBetStatist($objUser, $arrRoundData, $gameId = -1, $type = 0){
+        $arrBetSum = [0, 0];
         if(is_null($objUser) || is_null($arrRoundData))
             return $arrBetSum;
 
-        //단폴한도
-        $strSql = " SELECT SUM(bet_money) AS bet_sum FROM ".$this->mTbName;
-        $strSql.= " WHERE CHAR_LENGTH(bet_target) = 1 AND bet_state = '".BET_WAIT."' AND bet_mb_uid = '".$objUser->mb_uid."' AND bet_round_fid = ".$arrRoundData['round_id'];
-        $strSql.= " AND bet_time > '".$arrRoundData['round_date']."' ";
-        if($gameId >= 0)
-            $strSql.= " AND bet_game = '".$gameId."' ";
+        if($type == 0){
+            //단폴한도
+            $strSql = " SELECT SUM(bet_money) AS bet_sum FROM ".$this->mTbName;
+            $strSql.= " WHERE CHAR_LENGTH(bet_target) = 1 AND bet_target != 'Q' AND bet_state = '".BET_WAIT."' ";
+            $strSql.= " AND bet_mb_uid = '".$objUser->mb_uid."' AND bet_round_fid = ".$arrRoundData['round_id'];
+            $strSql.= " AND bet_time > '".$arrRoundData['round_date']."' ";
+            if($gameId >= 0)
+                $strSql.= " AND bet_game = '".$gameId."' ";
+
+            $objResult = $this->mDb->query($strSql)->getRow();
+            if(!is_null($objResult->bet_sum))
+                $arrBetSum[0] = $objResult->bet_sum;
+        } else if($type == 1){
+            //조합한도
+            $strSql = " SELECT SUM(bet_money) AS bet_sum FROM ".$this->mTbName;
+            $strSql.= " WHERE CHAR_LENGTH(bet_target) = 2 AND bet_state = '".BET_WAIT."' ";
+            $strSql.= " AND bet_mb_uid = '".$objUser->mb_uid."' AND bet_round_fid = ".$arrRoundData['round_id'];
+            $strSql.= " AND bet_time > '".$arrRoundData['round_date']."' ";
+            if($gameId >= 0)
+                $strSql.= " AND bet_game = '".$gameId."' ";
+
+            $objResult = $this->mDb->query($strSql)->getRow();
+            if(!is_null($objResult->bet_sum))
+                $arrBetSum[0] = $objResult->bet_sum;
+
+        } else if($type == 2){
+            //3조합한도
+            $strSql = " SELECT SUM(bet_money) AS bet_sum FROM ".$this->mTbName;
+            $strSql.= " WHERE CHAR_LENGTH(bet_target) = 3 AND bet_state = '".BET_WAIT."' ";
+            $strSql.= " AND bet_mb_uid = '".$objUser->mb_uid."' AND bet_round_fid = ".$arrRoundData['round_id'];
+            $strSql.= " AND bet_time > '".$arrRoundData['round_date']."' ";
+            if($gameId >= 0)
+                $strSql.= " AND bet_game = '".$gameId."' ";
+
+            $objResult = $this->mDb->query($strSql)->getRow();
+            if(!is_null($objResult->bet_sum))
+                $arrBetSum[0] = $objResult->bet_sum;
+        } else if($type == 3){
+            //숫자한도
+            $strSql = " SELECT SUM(bet_money) AS bet_sum FROM ".$this->mTbName;
+            $strSql.= " WHERE CHAR_LENGTH(bet_target) = 1 AND bet_target = 'Q' AND bet_state = '".BET_WAIT."' ";
+            $strSql.= " AND bet_mb_uid = '".$objUser->mb_uid."' AND bet_round_fid = ".$arrRoundData['round_id'];
+            $strSql.= " AND bet_time > '".$arrRoundData['round_date']."' ";
+            if($gameId >= 0)
+                $strSql.= " AND bet_game = '".$gameId."' ";
+
+            $objResult = $this->mDb->query($strSql)->getRow();
+            if(!is_null($objResult->bet_sum))
+                $arrBetSum[0] = $objResult->bet_sum;
+        } else return $arrBetSum;
         
-        $objResult = $this->mDb->query($strSql)->getRow();
-        if(!is_null($objResult->bet_sum))
-            $arrBetSum[0] = $objResult->bet_sum;
-
-        //조합한도
-        $strSql = " SELECT SUM(bet_money) AS bet_sum FROM ".$this->mTbName;
-        $strSql.= " WHERE CHAR_LENGTH(bet_target) > 1 AND bet_state = '".BET_WAIT."' AND bet_mb_uid = '".$objUser->mb_uid."' AND bet_round_fid = ".$arrRoundData['round_id'];
-        $strSql.= " AND bet_time > '".$arrRoundData['round_date']."' ";
-        if($gameId >= 0)
-            $strSql.= " AND bet_game = '".$gameId."' ";
-
-        $objResult = $this->mDb->query($strSql)->getRow();
-        if(!is_null($objResult->bet_sum))
-            $arrBetSum[1] = $objResult->bet_sum;
         //회차한도
         $strSql = " SELECT SUM(bet_money) AS bet_sum FROM ".$this->mTbName;
         $strSql.= " WHERE bet_mb_uid = '".$objUser->mb_uid."' AND bet_state = '".BET_WAIT."' AND bet_round_fid = ".$arrRoundData['round_id'];
@@ -168,7 +198,7 @@ class PbBet_Model extends Model {
             
         $objResult = $this->mDb->query($strSql)->getRow();
         if(!is_null($objResult->bet_sum))
-            $arrBetSum[2] = $objResult->bet_sum;
+            $arrBetSum[1] = $objResult->bet_sum;
         
         return $arrBetSum;
         

@@ -18,7 +18,8 @@ class Member_Model extends Model {
 
         $this->mTbColumn = ['mb_fid', 'mb_uid', 'mb_level', 'mb_emp_fid', 'mb_nickname', 
             'mb_money', 'mb_point', 'mb_time_join', 'mb_time_last', 'mb_ip_last', 'mb_game_pb_ratio', 
-            'mb_state_active', 'mb_state_delete', 'mb_limit_round', 'mb_limit_single', 'mb_limit_mix', 'mb_game', 'mb_rest'];
+            'mb_state_active', 'mb_state_delete', 'mb_limit_round', 
+            'mb_limit_single', 'mb_limit_mix', 'mb_limit_three', 'mb_limit_digit', 'mb_game', 'mb_rest'];
     }
 
     public function getByFid($fid){

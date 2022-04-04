@@ -285,11 +285,14 @@ class Api extends BaseController
 				$arrBetData['round_id'] = $arrRoundData['round_id'];
 				$arrBetData['round_no'] = $arrRoundData['round_no'] ;
 				$arrBetData['round_date'] = $arrRoundData['round_date'] ;
-
-				$arrBetStatist = $pbbet_model->getBetStatist($objMember, $arrRoundData, $gameId);
 				
 				$objConfig = $confgame_model->getById($gameId);
-				$iResult = isEnablePbBet($arrBetData, $objMember, $objConfig, $arrRoundData, $arrBetStatist);
+				$iResult = isEnablePbBet($arrBetData, $objMember, $objConfig, $arrRoundData);
+
+				if($iResult == 1){
+					$arrBetStatist = $pbbet_model->getBetStatist($objMember, $arrRoundData, $gameId, $arrBetData['type']);
+					$iResult = isLimitAmount($arrBetData, $objMember, $arrBetStatist);
+				}
 
 				if($iResult == 1){
 					$arrEmpRatio = $this->member_model->getEmployeePbRatio($objMember, $arrBetData['amount']);
