@@ -16,17 +16,14 @@
 	//자료기지 접속
 	$dbConn = connectDb($arrConfig);
 
-	if ($dbConn->connect_error) {
-	    echo "Connection failed.". $dbConn->connect_error;
+	if ($dbConn->connect_errno) {
+	    echo "Connection failed.". $dbConn->connect_errno;
 	    sleep(50);
 	    die("Connection failed: ");
 		
 	} 
 
-	$tRootDir = "";
-	if(array_key_exists('dir_root', $arrConfig)){
-        $tRootDir = $arrConfig['dir_root'];
-    }
+	$tRootDir = dirname(__FILE__);
     
 	$arrDirSite = ["", ""];
 	if(array_key_exists('dir_client', $arrConfig)){
@@ -37,7 +34,7 @@
         $arrDirSite[1] = $arrConfig['dir_admin'];
     }
 
-    $strDate = date( 'Y-m-d', time()+TM_OFFSET);
+    $strDate = date( 'Y-m-d', time());
 	$fLog = fopen($tRootDir."/log/acc_".$strDate, "a") ;
 
 	sleep(1);
@@ -53,9 +50,10 @@
 	$bPc5BeforeAcc = false; 
 	$bAccStart = false;
 
+	$logHead = "";
+
 	while(true){
 
-		if(!$dbConn->connect_error){
 			$tmNow = time()+TM_OFFSET;
 			$nHour = date("G",$tmNow);
 			$nMin = date("i",$tmNow);
@@ -69,11 +67,12 @@
 				$strDate = date( 'Y-m-d', $tmNow );
 				$fLog = fopen($tRootDir."/log/acc_".$strDate, "a") ;
 			
-				echo "Log File----".$strDate."\r\n";
+				writeLog($fLog, $logHead."Log File--".$strDate);
+
 			}
 			if($nHour == 4 && $nMin == 3 && $nSec < 3 ){
-				$tContent = "clear-captcha-".$nHour.":".$nMin.":".$nSec."\r\n";
-				echo $tContent;
+				$tContent = "clear-captcha";
+				writeLog($fLog, $logHead.$tContent);
 
 				$objServLogic->clearCaptcha($arrDirSite);
 			}
@@ -93,81 +92,58 @@
 				
 				$bAccStart = true;
 				
-				$tContent = "acc-pb-".$nHour.":".$nMin.":".$nSec."-start\r\n";
-				echo $tContent;
-				if($fLog) 
-					fputs($fLog, $tContent);
+				$tContent = "ACCOUNT-pb-start";
+				writeLog($fLog, $logHead.$tContent);
 				
 				//파워볼 정산
 				$arrPbAccResult = $objServLogic->pbaccount(true, GAME_POWERBALL);
 					
-				$tmNow = time() + TM_OFFSET;
-				$nHour = date("G",$tmNow);
-				$nMin = date("i",$tmNow);
-				$nSec = date("s",$tmNow);	
-
 				if($arrPbAccResult['status'] == "success"){
 					$bPbAcc = true;
-					$tContent = "acc-pb-".$nHour.":".$nMin.":".$nSec."-success\r\n";
+					$tContent = "ACCOUNT-pb-success";
 				} else {
-					$tContent = "acc-pb-".$nHour.":".$nMin.":".$nSec."-fail\r\n";
+					$tContent = "ACCOUNT-pb-fail";
 				}
 				
-				echo $tContent;
-				if($fLog) 
-					fputs($fLog, $tContent);
+				writeLog($fLog, $logHead.$tContent);
 
 				//이전회차 정산
 				if(!$bPbBeforeAcc){
-					$tContent = "acc-pb-".$nHour.":".$nMin.":".$nSec."-last\r\n";
+					$tContent = "ACCOUNT-pb-last";
 					$arrPbAccBefore = $objServLogic->pbaccount(false, GAME_POWERBALL);
 					if($arrPbAccBefore['status']=="success")
 						$bPbBeforeAcc = true;
 
-					echo $tContent;
-					if($fLog) 
-						fputs($fLog, $tContent);
+					writeLog($fLog, $logHead.$tContent);
 				}
-				//echo $nHour.":".$nMin.":".$nSec."\n";
+
 			} if(!$bPc5Acc && (($nSecSum>= 23 && $nSecSum<= 95) || ($nSecSum>= 323 && $nSecSum<= 395) ) ){
-				$tContent = "acc-pc5-".$nHour.":".$nMin.":".$nSec."-start\r\n";
-				echo $tContent;
-				if($fLog) 
-					fputs($fLog, $tContent);
+				$tContent = "ACCOUNT-pc5-start";
+				writeLog($fLog, $logHead.$tContent);
 				
 				$bAccStart = true;
 
 				//파워볼 정산
 				$arrPbAccResult = $objServLogic->pbaccount(true, GAME_COIN_5);
 					
-				$tmNow = time() + TM_OFFSET;
-				$nHour = date("G",$tmNow);
-				$nMin = date("i",$tmNow);
-				$nSec = date("s",$tmNow);	
-
 				if($arrPbAccResult['status'] == "success"){
 					$bPc5Acc = true;
-					$tContent = "acc-pc5-".$nHour.":".$nMin.":".$nSec."-success\r\n";
+					$tContent = "ACCOUNT-pc5-success";
 				} else {
-					$tContent = "acc-pc5-".$nHour.":".$nMin.":".$nSec."-fail\r\n";
+					$tContent = "ACCOUNT-pc5-fail";
 				}
 				
-				echo $tContent;
-				if($fLog) 
-					fputs($fLog, $tContent);
+				writeLog($fLog, $logHead.$tContent);
 
 				//이전회차 정산
 				if(!$bPc5BeforeAcc){
-					$tContent = "acc-pc5-".$nHour.":".$nMin.":".$nSec."-last\r\n";
+					$tContent = "ACCOUNT-pc5-last";
 					$arrPbAccBefore = $objServLogic->pbaccount(false, GAME_COIN_5);
 					if($arrPbAccBefore['status']=="success")
 						$bPc5BeforeAcc = true;
 
-					echo $tContent;
-					if($fLog) 
-						fputs($fLog, $tContent);
+					writeLog($fLog, $logHead.$tContent);
 				}
-				//echo $nHour.":".$nMin.":".$nSec."\n";
 			} else if( $bAccStart  && ( ($nSecSum>= 570 && $nSecSum< 600) || ($nSecSum>= 270 && $nSecSum< 300) ) ) {
 				$bAccStart = false;
 				$bPbAcc = false;
@@ -175,18 +151,13 @@
 				$bPc5Acc = false;
 				$bPc5BeforeAcc = false;
 				$objServLogic->clearSession();	
-				$tContent = "============Round Start===========\r\n";
-				echo $tContent;
-				if($fLog) 
-					fputs($fLog, $tContent);
+				$tContent = "=====Round Start=====";	
+				
+				writeLog($fLog, $logHead.$tContent);
 			}
 
 			
 
-		} else {
-			$dbConn=connectDb($arrConfig);
-			sleep(5);				
-		}
 		sleep(3);
 		
 	}

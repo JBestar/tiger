@@ -92,6 +92,19 @@
       return $arrRoundInfo;
     }
 
-
-
+    function writeLog($fLog, $tContent, $bTm = true){
+      
+      if($bTm){
+        $tmNow = time() ;
+        $nHour = date("G",$tmNow);
+        $nMin = date("i",$tmNow);
+        $nSec = date("s",$tmNow);
+        $tContent = "[".$nHour.":".$nMin.":".$nSec."] ".$tContent."\r\n";
+      }
+      
+      echo $tContent;
+      if($fLog)
+       fputs($fLog, $tContent);
+    }
+    
 ?>
