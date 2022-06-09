@@ -30,8 +30,17 @@
                 padding-left:10px;
                 padding-right:10px;
             }
+            .tit {
+                line-height: 0px;
+                font-size: 100px;
+                font-weight: 1000;
+                color: #ffcc00;
+                text-align: center;
+                text-shadow: 2px 2px 2px #333;
+            }
         </style>
-        <div style="position:absolute; left:calc(50% - 125px); top:calc(50% - 200px); margin: auto; width:250px; border:0px solid red;">
+        <div style="position:absolute; left:calc(50% - 125px); top:calc(50% - 350px); margin: auto; width:250px; border:0px solid red;">
+            <p class="tit">Z&nbsp;&nbsp;Q</p>
             <input name="user_id" class="input_login" placeholder="아이디" maxlength="50" type="text" id="user_id" value="">
             <input name="user_pw" class="input_login" placeholder="비밀번호" maxlength="50" type="password" id="user_pw" value="">
             <img id="image_id" name="<?=$captcha?>" src="/download/captcha/<?=$captcha?>.jpg" style="width: 249px; height: 30px; border: 0;" alt=" ">
