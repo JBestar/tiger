@@ -139,8 +139,8 @@ defined('MONEYCHANGE_RECOVERY_TO')  || define('MONEYCHANGE_RECOVERY_TO', 14);
 
 //Bet Status
 defined('BET_WAIT')              || define('BET_WAIT', 0);   
-defined('BET_WIN')               || define('BET_WIN', 1);
-defined('BET_LOSS')              || define('BET_LOSS', 2);
+defined('BET_LOSS')              || define('BET_LOSS', 1);
+defined('BET_WIN')               || define('BET_WIN', 2);
 defined('BET_CANCEL')            || define('BET_CANCEL', 3);
 
 

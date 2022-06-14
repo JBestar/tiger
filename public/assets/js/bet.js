@@ -364,7 +364,7 @@ function reqBet() {
         type: 'post',
         dataType: "json",
         success: function(jResult) {
-            console.log(jResult);
+            // console.log(jResult);
 
             if (jResult.status == "success") {
                 initBet();
@@ -396,7 +396,7 @@ function reqBet() {
             }
         },
         error: function(request, status, error) {
-            console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
+            // console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
         }
 
     });
@@ -528,7 +528,7 @@ function reqCurrentRound() {
 
 
 function reqBetResult(bLast) {
-
+    // console.log("reqBetResult");
     var roundId = 0;
     if (mRound.game == 1) {
         roundId = bLast ? mRound.round_no - 1 : mRound.round_no;
@@ -618,6 +618,10 @@ function showTime() {
 
     if (nCurSec % 10 == 0) {
         reqWaitMsg();
+    }
+
+    if (nCurSec % 40 == 30) {
+        reqBetResult(true);
     }
 
     mRound.round_current = parseInt(mRound.round_current) + tmCurrent.getTime() - mClientTime;
