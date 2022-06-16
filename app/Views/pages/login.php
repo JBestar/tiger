@@ -15,7 +15,7 @@
 	    <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
         <script src="/assets/js/lib/fontawesome.js"></script>
 
-        <script src="/assets/js/util.js"></script>
+        <script src="/assets/js/util.js?v=1"></script>
     </head>
 
     <body>
@@ -37,6 +37,7 @@
                 color: #ffcc00;
                 text-align: center;
                 text-shadow: 2px 2px 2px #333;
+                font-family: Times New Roman, sans-serif, Arial;
             }
         </style>
         <div style="position:absolute; left:calc(50% - 125px); top:calc(50% - 350px); margin: auto; width:250px; border:0px solid red;">
@@ -103,6 +104,7 @@
                     // console.log(jResult);
                     if(jResult.status == "success")
                     {
+                        setCookie('logged', 'yes', 0);
                         location.replace("/");
                     }
                     else if(jResult.status == "fail")

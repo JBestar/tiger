@@ -812,15 +812,17 @@ function getZeroString(num) {
     return retVal;
 }
 
-
-
-
-
 function setCookie(name, value, expiredays) {
 
-    var today = new Date();
-    today.setDate(today.getDate() + expiredays);
-    document.cookie = name + '=' + escape(value) + '; path=/; expires=' + today.toGMTString() + ';'
+    if (expiredays) {
+        var date = new Date();
+        date.setTime(date.getTime() + (expiredays * 24 * 60 * 60 * 1000));
+        var expires = "; expires=" + date.toGMTString();
+    } else {
+        var expires = "; expires=0";
+    }
+
+    document.cookie = name + "=" + value + expires + "; path=/";
 
 }
 
@@ -843,9 +845,6 @@ function getCookie(name) {
     }
     return "";
 }
-
-
-
 
 
 function speak(text, opt_prop) {

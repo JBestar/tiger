@@ -1,22 +1,19 @@
-$(document).ready(function() {
+$(function() {
 
-    /*
-    window.addEventListener('beforeunload', function(e) {
-        e.preventDefault();
-
+    var logged = getCookie("logged");
+    if (logged != "yes") {
+        console.log("logged="+logged);
         $.ajax({
             type: "POST",
             dataType: "json",
             url: "/api/logout",
             success: function(jResult) {
-                e.returnValue = '';
+                location.reload();
             },
             error: function(request, status, error) {
-                e.returnValue = '';
+
             }
         });
+    }
 
-
-    });
-    */
 });

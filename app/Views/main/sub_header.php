@@ -23,7 +23,8 @@
 	    <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
         <script src="/assets/js/lib/jquery-ui-1.12.1.min.js"></script>	
         <script src="/assets/js/lib/fontawesome.js"></script>
-        <script src="/assets/js/util.js"></script>
+        <script src="/assets/js/util.js?v=1"></script>
+        <script src="/assets/js/window.js"></script>
 
     </head>
 
