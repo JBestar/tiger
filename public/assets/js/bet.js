@@ -4,6 +4,7 @@ var mRound = new Object;
 var mRoundError = 0;
 var mRoundState = 0;
 var mClientTime = 0;
+var mGmCoin = 0;
 
 var mBetType;
 var mBetMoney;
@@ -74,16 +75,17 @@ function initBet() {
 }
 
 function changeGame(iGame) {
-
     selectGame(iGame);
-
-    setTimeout(function() { saveSelectGame(iGame); }, 1000);
 }
 
 
 function selectGame(iGame) {
 
     if (iGame == 1) {
+        if(mGmCoin == 0 ){
+            alert("준비중입니다");
+            return;
+        }
         $("#divGamePlacePowerball").removeClass("divSelGame");
         $("#divGamePlaceCoin5ball").addClass("divSelGame");
 
@@ -99,6 +101,7 @@ function selectGame(iGame) {
     }
 
     reqCurrentRound();
+    setTimeout(function() { saveSelectGame(iGame); }, 1000);
 
 }
 
@@ -300,6 +303,7 @@ function reqDefaultGame() {
         success: function(jResult) {
             // console.log(jResult);
             if (jResult.status == "success") {
+                mGmCoin = jResult.coin;
                 selectGame(jResult.data);
             } else if (jResult.status == "logout") {
                 location.reload();

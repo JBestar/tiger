@@ -154,7 +154,13 @@ class Api extends BaseController
         } else {
 			$uid = $this->session->uid;
             $objMember = $this->member_model->getByUid($uid);
-			
+
+			$objCoinConf = $this->confsite_model->getConf(CONF_GM_COIN);
+			if($objCoinConf->conf_active == 0){
+				$objMember->mb_game = 0;
+			}
+
+			$arrResult['coin'] = $objCoinConf->conf_active;
 			$arrResult['data'] = $objMember->mb_game;
 			$arrResult['status'] = STATUS_SUCCESS;
         }
@@ -271,7 +277,11 @@ class Api extends BaseController
 			}
 			else if($gameId == GAME_COIN_5){
 				$arrRoundInfo = $pc5round_model->gets(1);		//등록된 회차
-				if(count($arrRoundInfo)>0 && $arrRoundData['round_no'] == $arrBetData['round_no']){
+
+				$objCoinConf = $this->confsite_model->getConf(CONF_GM_COIN);
+				if($objCoinConf->conf_active == 0){
+					$iRoundState = 0;
+				} else if(count($arrRoundInfo)>0 && $arrRoundData['round_no'] == $arrBetData['round_no']){
 					
 					$arrRoundData['round_id'] = $arrRoundInfo[0]->round_fid + 1;
 					$iRoundState = 1;

@@ -120,6 +120,7 @@ defined('GAME_COIN_5')           || define('GAME_COIN_5', 1);
 //Site Config
 defined('CONF_SITENAME')       || define('CONF_SITENAME', 1);
 defined('CONF_MAINTAIN')       || define('CONF_MAINTAIN', 10);
+defined('CONF_GM_COIN')        || define('CONF_GM_COIN', 14);
 
 //Money History
 defined('MONEYCHANGE_CHARGE')    || define('MONEYCHANGE_CHARGE', 1);   
