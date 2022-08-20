@@ -11,7 +11,7 @@ function showPage(arrInfo) {
             tHtml += "<tr >";
             tHtml += "<td class=\"tdDate\">" + getGameName(arrInfo[idx].bet_game) + "</td>";
             tHtml += "<td class=\"tdDate\" style=\"height:40px;\">";
-            if (arrInfo[idx].bet_game == 1) {
+            if (arrInfo[idx].bet_game == GAME_COIN5_BALL) {
                 tHtml += arrInfo[idx].bet_round_no;
                 tHtml += "</td><td class=\"tdDate\">";
                 tHtml += getRoundResultHtml(arrInfo[idx].coin_round_result_1, 1);
@@ -21,7 +21,7 @@ function showPage(arrInfo) {
                 tHtml += getRoundResultHtml(arrInfo[idx].coin_round_result_5, 5);
                 tHtml += "</td>";
 
-            } else {
+            } else if (arrInfo[idx].bet_game == GAME_POWER_BALL) {
                 tHtml += arrInfo[idx].bet_round_fid;
                 tHtml += "</td><td class=\"tdDate\">";
                 tHtml += getRoundResultHtml(arrInfo[idx].round_result_1, 1);
@@ -29,6 +29,16 @@ function showPage(arrInfo) {
                 tHtml += getRoundResultHtml(arrInfo[idx].round_result_3, 3);
                 tHtml += getRoundResultHtml(arrInfo[idx].round_result_4, 4);
                 tHtml += getRoundResultHtml(arrInfo[idx].round_result_5, 5);
+                tHtml += "</td>";
+
+            } else {
+                tHtml += arrInfo[idx].bet_round_no;
+                tHtml += "</td><td class=\"tdDate\">";
+                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_1, 1);
+                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_2, 2);
+                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_3, 3);
+                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_4, 4);
+                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_5, 5);
                 tHtml += "</td>";
 
             }
@@ -136,6 +146,7 @@ function cancelBet(bet_id) {
             // console.log(jResult);
             if (jResult.status == "success") {
                 reqPage();
+                setTimeout(function() { reqFollowCancel(objData); }, 500);
             } else if (jResult.status == "fail") {
                 showAlert('지금은 취소할수 없습니다.');
             } else if (jResult.status == "logout") {
@@ -145,5 +156,23 @@ function cancelBet(bet_id) {
         error: function(request, status, error) {
             // console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
         }
+    });
+}
+
+function reqFollowCancel(objData) {
+
+    var jsonData = JSON.stringify(objData);
+    $.ajax({
+        url: '/api/follow_cancel',
+        type: 'post',
+        data: { json_: jsonData },
+        dataType: "json",
+        success: function(jResult) {
+            // console.log(jResult);
+        },
+        error: function(request, status, error) {
+            // console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
+        }
+
     });
 }

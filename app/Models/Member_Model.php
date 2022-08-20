@@ -90,6 +90,17 @@ class Member_Model extends Model {
         return NULL;
     }
     
+    public function getByFids($fids){
+    
+        if(count($fids) < 1)
+            return [];
+        
+        $this->mBuilder ->whereIn('mb_fid', $fids)
+                        ->getCompiledSelect(false);
+        $query = $this->mBuilder->get();
+        return $query->getResult();
+    }
+
     public function updateLast($objMember){
 
         $this->mBuilder->set('mb_time_last', 'NOW()', false);
@@ -119,7 +130,7 @@ class Member_Model extends Model {
         return $this->mBuilder->update();   //if success, return true
     }
 
-    public function updateAssets($mb_fid, $nAddMoney , $nAddPoint = 0){
+    public function updateAssets(&$objUser, $nAddMoney , $nAddPoint = 0){
 
         if($nAddMoney == 0 && $nAddPoint == 0)
             return;
@@ -138,9 +149,27 @@ class Member_Model extends Model {
             $strSql.= $nAddPoint > 0 ? " + ":" ";
             $strSql.= $nAddPoint;
         }
-        $strSql.= " WHERE mb_fid=".$mb_fid;
+        $strSql.= " WHERE mb_fid=".$objUser->mb_fid;
 
-        return $this->mDb->simpleQuery($strSql);
+        $this->mDb->transBegin();
+        $strSql2 = 'SELECT mb_money FROM '.$this->mTbName;
+        $strSql2 .= ' WHERE mb_fid='.$objUser->mb_fid;
+        $objResult = $this->mDb->query($strSql2)->getRow();
+
+        $this->mDb->query($strSql);
+
+        $bResult = false;
+
+        if (false === $this->mDb->transStatus()) {
+            $this->mDb->transRollback();
+            $bResult = false;
+        } else {
+                $this->mDb->transCommit();
+                $objUser->mb_money = $objResult->mb_money;
+                $bResult = true;
+        }
+
+        return $bResult;
     }
 
     public function login($uid, $pwd){

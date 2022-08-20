@@ -81,7 +81,7 @@ function changeGame(iGame) {
 
 function selectGame(iGame) {
 
-    if (iGame == 1) {
+    if (iGame == GAME_COIN5_BALL) {
         if(mGmCoin == 0 ){
             alert("준비중입니다");
             return;
@@ -89,16 +89,20 @@ function selectGame(iGame) {
         $("#divGamePlacePowerball").removeClass("divSelGame");
         $("#divGamePlaceCoin5ball").addClass("divSelGame");
 
-        $("#spanGamePlace").text(getGameName(iGame));
         $("#spanGamePlace").attr("name", "coin_5");
 
+    } else if (iGame == GAME_POWER_BALL){
+        $("#divGamePlaceCoin5ball").removeClass("divSelGame");
+        $("#divGamePlacePowerball").addClass("divSelGame");
+
+        $("#spanGamePlace").attr("name", "powerball");
     } else {
         $("#divGamePlaceCoin5ball").removeClass("divSelGame");
         $("#divGamePlacePowerball").addClass("divSelGame");
 
-        $("#spanGamePlace").text(getGameName(iGame));
-        $("#spanGamePlace").attr("name", "powerball");
+        $("#spanGamePlace").attr("name", "bogleball");
     }
+    $("#spanGamePlace").text(getGameName(iGame));
 
     reqCurrentRound();
     setTimeout(function() { saveSelectGame(iGame); }, 1000);
@@ -108,9 +112,11 @@ function selectGame(iGame) {
 function getGameId() {
     let strGame = $("#spanGamePlace").attr("name");
     if (strGame == "powerball") {
-        return 0;
+        return GAME_POWER_BALL;
     } else if (strGame == "coin_5") {
-        return 1;
+        return GAME_COIN5_BALL;
+    } else if (strGame == "bogleball") {
+        return GAME_BOGLE_BALL;
     } else return -1;
 }
 
@@ -192,16 +198,21 @@ function showCurrentRound(objRound) {
 
         mRoundError = 0;
 
-        if (mRound.game == 1) {
+        if (mRound.game == GAME_COIN5_BALL) {
             mSpanRoundId.innerHTML = mRound.round_no;
 
             mSpanCurRoundId.innerHTML = mRound.round_no;
             mSpanLastRoundId.innerHTML = parseInt(mRound.round_no) == 1 ? 288 : mRound.round_no - 1;
-        } else {
+        } else if (mRound.game == GAME_POWER_BALL) {
             mSpanRoundId.innerHTML = mRound.round_id + " ( " + mRound.round_no + " )";
 
             mSpanCurRoundId.innerHTML = mRound.round_id;
             mSpanLastRoundId.innerHTML = mRound.round_id - 1;
+        } else if (mRound.game == GAME_BOGLE_BALL) {
+            mSpanRoundId.innerHTML = mRound.round_no;
+
+            mSpanCurRoundId.innerHTML = mRound.round_no;
+            mSpanLastRoundId.innerHTML = parseInt(mRound.round_no) == 1 ? 720 : mRound.round_no - 1;
         }
 
         reqBetResult(false);
@@ -373,8 +384,9 @@ function reqBet() {
             if (jResult.status == "success") {
                 initBet();
                 reqBetResult(false);
-                setTimeout(function() { requestBetInfo(jResult.data); }, 300);
-                setTimeout(function() { reqAssets(); }, 500);
+                // setTimeout(function() { requestBetInfo(jResult.data); }, 300);
+                setTimeout(function() { reqAssets(); }, 300);
+                setTimeout(function() { reqFollowBet(objData.game, jResult.data); }, 500);
 
             } else if (jResult.status == "fail") {
                 if (jResult.data == 2 || jResult.data == 3)
@@ -405,6 +417,30 @@ function reqBet() {
 
     });
 
+}
+
+function reqFollowBet(iGame, betId) {
+    var jsonData = {
+        "game": iGame,
+        "betId": betId
+    };
+    jsonData = JSON.stringify(jsonData);
+
+    $.ajax({
+        type: "POST",
+        url: "/api/bet_follow",
+        dataType: "json",
+        data: { json_: jsonData },
+        success: function(jResult) {
+            // console.log(jResult);
+            if (jResult.status == "success") {
+
+            }
+        },
+        error: function(request, status, error) {
+            // console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
+        },
+    });
 }
 
 function requestBetInfo(iBetId) {
@@ -445,9 +481,9 @@ function cancelBet(bet_id, bLast) {
         success: function(jResult) {
             // console.log(jResult);
             if (jResult.status == "success") {
-
                 reqBetResult(bLast);
                 setTimeout(function() { reqAssets(); }, 500);
+                setTimeout(function() { reqFollowCancel(objData); }, 1000);
             } else if (jResult.status == "logout") {
                 location.replace('/');
             }
@@ -458,6 +494,23 @@ function cancelBet(bet_id, bLast) {
     });
 }
 
+function reqFollowCancel(objData) {
+
+    var jsonData = JSON.stringify(objData);
+    $.ajax({
+        url: '/api/follow_cancel',
+        type: 'post',
+        data: { json_: jsonData },
+        dataType: "json",
+        success: function(jResult) {
+            // console.log(jResult);
+        },
+        error: function(request, status, error) {
+            // console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
+        }
+
+    });
+}
 
 function reqAssets() {
 
@@ -477,8 +530,6 @@ function reqAssets() {
             // console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
         }
     });
-
-
 }
 
 
@@ -500,8 +551,6 @@ function reqWaitMsg() {
             // console.log("code:" + request.status + "\n" + "message:" + request.responseText + "\n" + "error:" + error);
         }
     });
-
-
 }
 
 
@@ -518,7 +567,6 @@ function reqCurrentRound() {
             // console.log(jResult);
             if (jResult.status == "success") {
                 showCurrentRound(jResult.data);
-
             } else if (jResult.status == "logout") {
                 location.replace('/');
             }
@@ -532,9 +580,8 @@ function reqCurrentRound() {
 
 
 function reqBetResult(bLast) {
-    // console.log("reqBetResult");
     var roundId = 0;
-    if (mRound.game == 1) {
+    if (mRound.game == GAME_COIN5_BALL || mRound.game == GAME_BOGLE_BALL) {
         roundId = bLast ? mRound.round_no - 1 : mRound.round_no;
     } else {
         roundId = bLast ? mRound.round_id - 1 : mRound.round_id;
@@ -565,10 +612,7 @@ function reqBetResult(bLast) {
 }
 
 
-
 /*=============MainLoop=============== */
-
-
 
 
 // worker 실행

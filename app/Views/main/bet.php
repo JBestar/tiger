@@ -37,6 +37,7 @@
                         <li id="topMenu_1"><a href="javascript:showPopupPage('bet_list');"><span>판매내역</span></a></li>
                         <li id="topMenu_8"><a href="javascript:showPopupPage('acc_list');"><span>기간별내역</span></a></li>
                         <li id="topMenu_0"><a href="javascript:showPopupPage('game_result');"><span>추첨결과</span></a></li>
+                        <li id="topMenu_0"><a href="javascript:showPopupPage('follow');"><span>따라가기</span></a></li>
                         <li id="topMenu_2"><a href="javascript:showPopupPage('charge');"><span>충전</span></a></li>
                         <li id="topMenu_3"><a href="javascript:showPopupPage('exchange');"><span>환전</span></a></li>
                         <li id="topMenu_4"><a href="javascript:showPopupPage('money_log');"><span>머니내역</span></a></li>
@@ -71,11 +72,11 @@
         </style>
         <div id="divContent" class="divContent" style="display:;">
             <div style="position: relative; width:100%; height:900px;">
-                <div id="divGamePlacePowerball" class="divGamePlace" onclick="changeGame(0);" style="left: 15px; top: 5px;" >동행파워볼
+                <div id="divGamePlacePowerball" class="divGamePlace" onclick="changeGame(2);" style="left: 15px; top: 5px;" >보글볼
                 </div>
-                <div id="divGamePlaceCoin5ball" class="divGamePlace" onclick="changeGame(1);" style="left: 145px; top: 5px;" >코인파워볼
+                 <div id="divGamePlaceCoin5ball" class="divGamePlace" onclick="changeGame(1);" style="left: 148px; top: 5px;" >코인볼
                 </div>
-                <div class="divGameCount" style="left:275px; top:5px; width:560px"><span id="spanGamePlace" name="powerball">동행파워</span>&nbsp;&nbsp;<span id="spanGameCount">1 ( 1 )</span> 회차&nbsp;&nbsp;&nbsp;<span id="spanLeftTime">0분 0초 전</span>
+                <div class="divGameCount" style="left:280px; top:5px; width:555px"><span id="spanGamePlace" name="bogleball">보글볼</span>&nbsp;&nbsp;<span id="spanGameCount">1 ( 1 )</span> 회차&nbsp;&nbsp;&nbsp;<span id="spanLeftTime">0분 0초 전</span>
                 </div>
 
                 <div class="divGameCount" style="left:840px; top:5px; width:360px">
@@ -278,67 +279,6 @@
                     <div class="divMarkRate" id="spanBetRate_50">9.00</div>
                 </div>
 
-                <!--
-                <div style="position:absolute; left:895px; top:50px; width:310px; height:370px; line-height:26px; text-align:left; font-size: 16px; display:none;">
-
-                    <div style="position:relative; width:310px; height:30px; line-height:30px;">
-                        [매장명] <span id="bilUserId">여수5</span>
-                    </div>
-                    <div style="position:relative; width:310px; height:30px; line-height:30px;">
-                        [매출일] <span id="bilTime"></span>
-                    </div>
-                    <div style="position:relative; width:310px; height:30px; line-height:30px;">
-                        [회  차] <span id="bilGameCount"></span>
-                    </div>
-                    <div style="position:relative; width:310px; height:30px; line-height:30px; border-bottom:1px dashed #000000;">
-                        [일회차] <span id="bilTodayGameCount"></span>
-                    </div>
-
-                    <div style="position:relative; width:310px; height:4px;"></div>
-
-                    <div style="position:relative; width:310px; height:30px; border-top:1px dashed #000000;">
-                        <div style="position:absolute; left:0px; top:0px; width:35%; height:30px; line-height:30px; text-align:center;">
-                            상품명
-                        </div>
-                        <div style="position:absolute; left:35%; top:0px; width:25%; height:30px; line-height:30px; text-align:center;">
-                            레벨
-                        </div>
-                        <div style="position:absolute; left:60%; top:0px; width:40%; height:30px; line-height:30px; text-align:center;">
-                            포인트
-                        </div>
-                    </div>
-
-                    <div style="position:relative; width:310px; height:30px; border-top:1px dashed #000000;">
-                        <div id="bilBetType" style="position:absolute; left:0px; top:0px; width:35%; height:30px; line-height:30px; text-align:center;">
-                            위치선택
-                        </div>
-                        <div id="bilBetRate" style="position:absolute; left:35%; top:0px; width:25%; height:30px; line-height:30px; text-align:center;">
-                        </div>
-                        <div id="bilBetMoney" style="position:absolute; left:60%; top:0px; width:40%; height:30px; line-height:30px; text-align:center;">
-                            0
-                        </div>
-                    </div>
-
-                    <div style="position:relative; width:310px; height:30px; border-top:1px dashed #000000;">
-                        <div style="position:absolute; left:0px; top:0px; width:35%; height:30px; line-height:30px; text-align:center;">
-                            예상당첨금
-                        </div>
-                        <div id="bilBetPreWinMoney" style="position:absolute; left:35%; top:0px; width:65%; height:30px; line-height:30px; text-align:center;">
-                            0
-                        </div>
-                    </div>
-
-                    !-- div id="divNonPrint" style="position:relative; width:310px; height:60px;"></div --
-
-                    <div id="divNonPrint2" style="position:relative; width:310px; height:30px; border-bottom:1px solid #000000;">
-                        <div style="position:absolute; left:0px; top:0px; width:35%; height:30px; line-height:30px; text-align:center;">
-                            최대배팅금
-                        </div>
-                        <div id="divMaxBetMoney" style="position:absolute; left:35%; top:0px; width:65%; height:30px; line-height:30px; text-align:center;">2,000,000</div>
-                    </div>
-
-                </div>
-                -->
             </div>
 
         </div>
@@ -376,10 +316,10 @@
                 <a href="javascript:;">LINK</a>
             </div>
             <div style="position:relative; width:100%; height:50px; background-color:#ffffff; border-bottom:1px solid #cccccc; text-align:center; line-height:50px; font-size:14px; color:#010101; cursor:pointer;">
-                <a href="http://ntry.com/scores/powerball/main.php" target="_blank"><img src="/assets/img/ntry_left.png" style="border:0px; margin-top:13px;"></a>
+                <a href="http://powerballgame.co.kr/" target="_blank"><img src="/assets/img/powergame_logo.gif" style="width:74px; height:27px; border:0px; margin-top:10px;"></a>
             </div>
             <div style="position:relative; width:100%; height:50px; background-color:#ffffff; border-bottom:1px solid #cccccc; text-align:center; line-height:50px; font-size:14px; color:#010101; cursor:pointer;">
-                <a href="http://powerballgame.co.kr/" target="_blank"><img src="/assets/img/powergame_logo.gif" style="width:74px; height:27px; border:0px; margin-top:10px;"></a>
+                <a href="https://bepick.net/#/game/default/bubble_power" target="_blank"><img src="/assets/img/coin_bogle.png" style="border:0px; margin-top:13px; width:80px; height:30px;"></a>
             </div>
             <div style="position:relative; width:100%; height:50px; background-color:#ffffff; border-bottom:1px solid #cccccc; text-align:center; line-height:50px; font-size:14px; color:#010101; cursor:pointer;">
                 <a href="https://www.dr-score.com/minigame/coinpowerball5" target="_blank"><img src="/assets/img/dream_coin5.png" style="border:0px; margin-top:12px; width:80px; height:30px;"></a>
@@ -397,7 +337,11 @@
             -->
         </div>
 
-        <script src="/assets/js/bet.js?v=3"></script>
+        <?php if($_ENV['CI_ENVIRONMENT'] == ENV_PRODUCTION) :?>
+            <script src="/assets/js/bet.js?v=1"></script>
+        <?php else :?>
+            <script src="/assets/js/bet.js?v=<?=time();?>"></script>
+        <?php endif ?>
 
         <div id="divBottomContent" style="position:relative; width:100%; height:40px; line-height:40px; background-color:#383838; margin-top: 20px; text-align: center; color: #fefefe; font-size: 14px; font-weight: normal;">
             Copy rights ...

@@ -83,6 +83,12 @@ defined('BASEURL') || define('BASEURL', $base_url);
 defined('DOWNLOADDIR')         || define('DOWNLOADDIR', "download");
 defined('DOWNLOADROOT')        || define('DOWNLOADROOT', ROOTPATH."public".DIRECTORY_SEPARATOR.DOWNLOADDIR.DIRECTORY_SEPARATOR);
 
+defined('LOG_WRITE')            || define('LOG_WRITE', true);
+defined('LOG_FILE')             || define('LOG_FILE', ROOTPATH."logs".DIRECTORY_SEPARATOR);
+
+defined('ENV_PRODUCTION')   || define('ENV_PRODUCTION', 'production');
+defined('ENV_DEVELOPMENT')  || define('ENV_DEVELOPMENT', 'development');
+
 defined('LEVEL_ADMIN')         || define('LEVEL_ADMIN', 10);
 defined('LEVEL_COMPANY')       || define('LEVEL_COMPANY', 9);
 defined('LEVEL_AGENCY')        || define('LEVEL_AGENCY', 8);
@@ -90,8 +96,8 @@ defined('LEVEL_EMPLOYEE')      || define('LEVEL_EMPLOYEE', 7);
 defined('LEVEL_USER')          || define('LEVEL_USER', 1);
 
 //permit state
-defined('PERMIT_OK')           || define('PERMIT_OK', 1);
 defined('PERMIT_CANCEL')       || define('PERMIT_CANCEL', 0);
+defined('PERMIT_OK')           || define('PERMIT_OK', 1);
 
 //Json Result Code
 defined('RESULT_OK')           || define('RESULT_OK', 1);
@@ -113,9 +119,15 @@ defined('STATUS_LOGOUT')       || define('STATUS_LOGOUT', 'logout');
 //
 defined('TM_OFFSET')    	   || define('TM_OFFSET', 20);
 
+defined('ROUND_5MIN')    	   || define('ROUND_5MIN', 5);
+defined('ROUND_3MIN')    	   || define('ROUND_3MIN', 3);
+defined('ROUND_2MIN')    	   || define('ROUND_2MIN', 2);
+
 //Game Type
-defined('GAME_POWERBALL')        || define('GAME_POWERBALL', 0);   
-defined('GAME_COIN_5')           || define('GAME_COIN_5', 1);
+defined('GAME_POWER_BALL')       || define('GAME_POWER_BALL', 0);   
+defined('GAME_COIN5_BALL')       || define('GAME_COIN5_BALL', 1);
+defined('GAME_BOGLE_BALL')       || define('GAME_BOGLE_BALL', 2);
+defined('GAME_EOS5_BALL')        || define('GAME_EOS5_BALL', 3);
 
 //Site Config
 defined('CONF_SITENAME')       || define('CONF_SITENAME', 1);

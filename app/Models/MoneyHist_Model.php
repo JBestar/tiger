@@ -346,7 +346,7 @@ class MoneyHist_Model extends Model {
             }
         }
 
-        $where = " bet_state > '0' AND bet_time >= '".$startDate."' ";    
+        $where = " ( bet_state = ".BET_LOSS." OR bet_state = ".BET_WIN." ) AND bet_time >= '".$startDate."' ";    
         $where .= " AND bet_time <= '".$endDate." 23:59:59' ";    
         
         if(array_key_exists('mb_uid', $arrRqData)){

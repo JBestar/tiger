@@ -8,8 +8,6 @@
       else return false;  
   	}
 
-
-
     function getCaptchaFiles($dir, &$arrInfo)
     {
       if (substr($dir, strlen($dir)-1, 1) != DIRECTORY_SEPARATOR)
@@ -38,20 +36,12 @@
     
     }
 
-
-    function getPbRoundInfo($gameId){
+    function getPbRoundInfo(){
 
       $tmNow = time();
-      if($gameId == GAME_POWERBALL)
-        $tmNow += TM_OFFSET;
-
-      $nYear = date("Y",$tmNow);
-      $nMonth = date("m",$tmNow);
-      $nDay = date("d",$tmNow);
 
       $nHour = date("G",$tmNow);
       $nMin = date("i",$tmNow);
-      //$second = date("s",$tmNow);
 
       $nSumMinutes = $nHour * 60 + $nMin;
       $nRoundNo = floor($nSumMinutes / 5) ;
@@ -89,17 +79,46 @@
       return $arrRoundInfo;
     }
     
+    function getBRoundInfo($roundMin){
+
+      $tmNow = time();
+      
+      $nHour = date("G",$tmNow);
+      $nMin = date("i",$tmNow);
+      
+      $nSumMinutes = $nHour * 60 + $nMin ;
+      $nRoundNo = floor($nSumMinutes / $roundMin) ;
+      $nRoundNo = $nRoundNo % (1440/$roundMin) + 1;
+      $arrRoundInfo['round_no'] = $nRoundNo;
+
+      $strDate = date( 'Y-m-d', $tmNow );
+      $arrRoundInfo['round_date'] = $strDate;
+
+      $nSumMinutes = $nRoundNo * $roundMin ;
+      $nHour = $nSumMinutes / 60;
+      $nHour = floor($nHour);
+      $nMinute = $nSumMinutes % 60;
+
+      //현재시간설정      
+      $tmRoundCurrent = date("Y-m-d H:i:s", $tmNow);        
+      $arrRoundInfo['round_current'] = $tmRoundCurrent;
+
+      //회차 마감시간설정
+      $strRoundEnd = $strDate." ".$nHour.":".$nMinute.":"."0";
+      $tmRoundEnd = strtotime($strRoundEnd);
+      $arrRoundInfo['round_end'] = date("Y-m-d H:i:s", $tmRoundEnd);
+      
+      //회차 시작시간설정
+      $tmRoundStart = strtotime("-".$roundMin." minutes", $tmRoundEnd);
+      $arrRoundInfo['round_start'] = date("Y-m-d H:i:s", $tmRoundStart);
+      
+      return $arrRoundInfo;
+    }
+
     //회차시작시간과 마감시간, 배팅초과시간 계산하는 함수-파워볼
     function getPbRoundTimes($objConfPb){
-
           
       $tmNow = time();
-      if($objConfPb->game_id == GAME_POWERBALL)
-        $tmNow += TM_OFFSET;
-
-      $nYear = date("Y",$tmNow);
-      $nMonth = date("m",$tmNow);
-      $nDay = date("d",$tmNow);
 
       $nHour = date("G",$tmNow);
       $nMin = date("i",$tmNow);
@@ -149,6 +168,52 @@
       return $arrRoundInfo;
     }
 
+    function getBbRoundTimes($objConf){
+
+      $tmNow = time();
+
+      $nHour = date("G",$tmNow);
+      $nMin = date("i",$tmNow);
+
+      $nSumMinutes = $nHour * 60 + $nMin;
+      $nRoundNo = floor($nSumMinutes / 2) ;
+      $nRoundNo = $nRoundNo % 720 + 1;
+      $arrRoundInfo['round_no'] = $nRoundNo;
+
+      $strDate = date( 'Y-m-d', $tmNow );
+      $arrRoundInfo['round_date'] = $strDate;
+
+      $nSumMinutes = $nRoundNo * 2 ;
+      $nHour = $nSumMinutes / 60;
+      $nHour = floor($nHour);
+      $nMinute = $nSumMinutes % 60;
+
+      //현재시간설정      
+      $tmRoundCurrent = date("Y-m-d H:i:s", $tmNow);        
+      $arrRoundInfo['round_current'] = $tmRoundCurrent;
+
+      //회차 마감시간설정
+      $strRoundEnd = $strDate." ".$nHour.":".$nMinute.":"."0";
+      $tmRoundEnd = strtotime($strRoundEnd);
+      $arrRoundInfo['round_end'] = date("Y-m-d H:i:s", $tmRoundEnd);
+      
+      //회차 시작시간설정
+      $tmRoundStart = strtotime("-2 minutes", $tmRoundEnd);
+      $arrRoundInfo['round_start'] = date("Y-m-d H:i:s", $tmRoundStart);
+      
+      $tmBetEnd = 0;
+      //베팅 마감시간설정
+      if($objConf->game_bet_permit != PERMIT_OK){
+        $tmBetEnd = $tmRoundStart;
+      } else if($objConf->game_time_countdown >= 20 && $objConf->game_time_countdown <= 90 ) {
+        //$objConf->game_time_countdown += 5;
+        $tmBetEnd = strtotime("-".$objConf->game_time_countdown." seconds", $tmRoundEnd);      
+      } else $tmBetEnd = strtotime("-1 minutes", $tmRoundEnd); 
+
+      $arrRoundInfo['round_bet_end'] = date("Y-m-d H:i:s", $tmBetEnd);
+      
+      return $arrRoundInfo;
+    }
 
     //회차번호로부터 배팅가능성 계산하는 함수
     function isEnablePbBet(&$arrBetData, $objUser, $objConfPb, $arrRoundData){
@@ -318,17 +383,50 @@
       return false;
     }
 
-    function InvalidGameTime(){
+    
+    function findFollowRate($game, $arrFollow, $mb_fid){
+      $rate = 0;
+      foreach($arrFollow as $follow){
+        if($follow->fl_mb_fid == $mb_fid){
+          switch($game){
+            case GAME_POWER_BALL: 
+              $rate = $follow->fl_pb_rate;
+              break;
+            case GAME_BOGLE_BALL: 
+              $rate = $follow->fl_bb_rate;
+              break;
+            case GAME_EOS5_BALL: 
+              $rate = $follow->fl_e5_rate;
+              break;
+            case GAME_COIN5_BALL: 
+              $rate = $follow->fl_c5_rate;
+              break;
+            default: break;
+          }
+          break; 
+        }
+      }
+      return $rate/100.0 ;
+    }
+    
+    
+    function writeLog($contenet){ 
+        
+      if(!LOG_WRITE)
+          return;
 
-      $tmNow = time()+TM_OFFSET;
-      
+      $tmNow = time() ;
       $nHour = date("G",$tmNow);
       $nMin = date("i",$tmNow);
+      $nSec = date("s",$tmNow);
 
-      $nMinSum = $nHour * 60 + $nMin;
-      if($nMinSum <= 365)
-        return true;
-      return false;
+      $sDate = date( 'Y-m-d', $tmNow);
+      $fLog = fopen(LOG_FILE.$sDate, "a") ;
 
+      $tContent = "[".$nHour.":".$nMin.":".$nSec."] ".$contenet."\r\n";
+
+      fputs($fLog, $tContent);
+      fclose($fLog);
     }
+
 ?>

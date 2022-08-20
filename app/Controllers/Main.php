@@ -258,5 +258,22 @@ class Main extends BaseController
 		}
 	}
 
+	public function follow()
+	{	
+		if(!is_login())
+		{
+			$this->response->redirect('/pages/login');			
+		}
+		else {
+			$uid = $this->session->uid;
+            $objMember = $this->member_model->getByUid($uid);
+			$siteName = $this->confsite_model->getSiteName(); 
+			
+			echo view('main/sub_header', array("site_name"=>$siteName));		
+			echo view('main/follow');		
+			echo view('main/sub_footer');
+		}
+	}
+
 
 }

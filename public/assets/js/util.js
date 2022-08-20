@@ -1,3 +1,7 @@
+const GAME_POWER_BALL = 0;
+const GAME_COIN5_BALL = 1;
+const GAME_BOGLE_BALL = 2;
+
 function showAlert(msg) {
     $('#layui-layer-shade').show();
     $('#layui-layer').show();
@@ -5,15 +9,11 @@ function showAlert(msg) {
 
 }
 
-
 function closeAlert() {
     $('#layui-layer-shade').hide();
     $('#layui-layer').hide();
     $('#layui-layer-msg').text('');
-
 }
-
-
 
 var TotalCount = 0;
 var CountPerPage = 20;
@@ -206,11 +206,12 @@ function addPageEventListner() {
 //-----------------------------------
 
 function getGameName(gameId) {
-
-    if (parseInt(gameId) == 1) {
-        return "코인파워";
+    if (parseInt(gameId) == GAME_POWER_BALL) {
+        return "PBG";
+    } else if (parseInt(gameId) == GAME_COIN5_BALL) {
+        return "코인볼";
     } else {
-        return "동행파워";
+        return "보글볼";
     }
 }
 

@@ -6,55 +6,14 @@ use Config\Database;
 
 class ConfGame_Model extends Model {
 
-    private $mDb;
-    private $mBuilder;
-    private $mTbName = "conf_game";
-    private $mTbColumn;
+    protected $table      = 'conf_game';
+    protected $primaryKey = 'game_id';
 
-    function __construct()
-    {
-      
-        $this->mDb      = Database::connect();
-        $this->mBuilder = $this->mDb->table($this->mTbName);
-    }
+    protected $returnType = 'object'; 
 
     public function getById($game_id){
-        
-        try { 
             
-            $this->mBuilder->where('game_id', $game_id)
-                           ->getCompiledSelect(false);
-            $query = $this->mBuilder->get();
-            return $query->getRow();
-            
-        } catch (\Exception $e) {  
-            return NULL;
-        }
-        return NULL;
+        return $this->find($game_id);
     }
-
-    public function getByEmpId($emp_id){
-        
-        try { 
-            
-            $this->mBuilder->where('game_emp_fid', $emp_id)
-                           ->getCompiledSelect(false);
-            $query = $this->mBuilder->get();
-            $objConf = $query->getRow();
-            
-            if(is_null($objConf)){
-                $this->mBuilder ->where('game_emp_fid', 0)
-                                ->getCompiledSelect(false);
-                $query = $this->mBuilder->get();
-                $objConf = $query->getRow();                    
-            }
-
-            return $objConf;
-        } catch (\Exception $e) {  
-            return NULL;
-        }
-        return NULL;
-    }
-
 
 }

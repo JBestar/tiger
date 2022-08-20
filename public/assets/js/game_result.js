@@ -7,27 +7,43 @@ $(document).ready(function() {
 function showPage(arrInfo, gameId) {
     let tHtml = "";
 
+    if(gameId == GAME_BOGLE_BALL){
+        tHtml = "<th>일회차</th><th>추첨번호</th><th>결과</th><th>날짜</th>";
+    } else {
+        tHtml = "<th>게임회차</th><th>일회차</th><th>추첨번호</th><th>결과</th><th>날짜</th>";
+    }
+    $("#theadRow").html(tHtml);
+
     tHtml = "";
     if (arrInfo != null) {
         for (let idx in arrInfo) {
             tHtml += "<tr>";
-            if (gameId == 1) {
+            if (gameId == GAME_COIN5_BALL) {
                 tHtml += "<td class=\"tdDate\" style=\"height:40px;\">" + arrInfo[idx].round_hash + "</td>";
                 tHtml += "<td class=\"tdDate\" >" + arrInfo[idx].round_num + "</td>";
-            } else {
+            } else if(gameId == GAME_POWER_BALL) {
                 tHtml += "<td class=\"tdDate\" style=\"height:40px;\">" + arrInfo[idx].round_fid + "</td>";
                 tHtml += "<td class=\"tdDate\" >" + arrInfo[idx].round_num + "</td>";
+            } else 
+                tHtml += "<td class=\"tdDate\" >" + arrInfo[idx].round_num + "</td>";
+            if(arrInfo[idx].round_state == 1){
+                tHtml += "<td class=\"tdDate\">" + getSplitString(arrInfo[idx].round_normal) + "&nbsp;&nbsp;&nbsp;";
+                tHtml += "<font color=\"#0a601c\">" + parseInt(arrInfo[idx].round_power) + "</font></td>";
+                tHtml += "<td class=\"tdDate\">";
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_1, 1);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_2, 2);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_3, 3);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_4, 4);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_5, 5);
+                tHtml += "</td>";
+            } else {
+                tHtml += "<td class=\"tdDate\"></td>";
+                tHtml += "<td class=\"tdDate\"></td>";
             }
-            tHtml += "<td class=\"tdDate\">" + getSplitString(arrInfo[idx].round_normal) + "&nbsp;&nbsp;&nbsp;";
-            tHtml += "<font color=\"#0a601c\">" + parseInt(arrInfo[idx].round_power) + "</font></td>";
-            tHtml += "<td class=\"tdDate\">";
-            tHtml += getRoundResultHtml(arrInfo[idx].round_result_1, 1);
-            tHtml += getRoundResultHtml(arrInfo[idx].round_result_2, 2);
-            tHtml += getRoundResultHtml(arrInfo[idx].round_result_3, 3);
-            tHtml += getRoundResultHtml(arrInfo[idx].round_result_4, 4);
-            tHtml += getRoundResultHtml(arrInfo[idx].round_result_5, 5);
-            tHtml += "</td>";
-            tHtml += "<td class=\"tdDate\">" + arrInfo[idx].round_time + "</td>";
+
+            if(arrInfo[idx].round_time.length >= 19)
+                tHtml += "<td class=\"tdDate\">" + arrInfo[idx].round_time.substr(0, 17) + "00</td>";
+            else tHtml += "<td class=\"tdDate\">" + arrInfo[idx].round_time + "</td>";
             tHtml += "</tr>";
 
         }
@@ -36,10 +52,10 @@ function showPage(arrInfo, gameId) {
 }
 
 function changeGame() {
-    if ($('#selectGameType').val() == 1) {
-        $("#spanGameRound").text("일회차");
-    } else {
+    if ($('#selectGameType').val() == 0) {
         $("#spanGameRound").text("게임회차");
+    } else {
+        $("#spanGameRound").text("일회차");
     }
     $('#inputGameNo').val('');
     reqCount();

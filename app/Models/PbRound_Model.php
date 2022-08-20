@@ -6,106 +6,76 @@ use Config\Database;
 
 class PbRound_Model extends Model {
 
-    private $mDb;
-    private $mBuilder;
-    private $mTbName = "round_powerball";
-    private $mTbColumn;
+    protected $table      = 'round_powerball';
+    protected $primaryKey = 'round_fid';
 
-    function __construct()
-    {
-      
-        $this->mDb      = Database::connect();
-        $this->mBuilder = $this->mDb->table($this->mTbName);
+    protected $returnType = 'object'; 
+
+    public function setType($gameId){
+        switch($gameId){
+            case GAME_POWER_BALL:   $this->table = 'round_powerball';   break;
+            case GAME_BOGLE_BALL:   $this->table = 'round_bgb';   break;
+            case GAME_COIN5_BALL:   $this->table = 'round_coin5';   break;
+            default: break;
+        }
     }
 
     public function gets($count){
         
-        try {
-            $this->mBuilder->orderBy('round_fid', 'DESC')
-                           ->limit($count) 
-                           ->getCompiledSelect(false);
-            $query = $this->mBuilder->get();
-            return $query->getResult();            
-        } catch (\Exception $e) {  
-            return NULL;
-        }
-        return NULL;
+        return $this->orderBy('round_fid', 'DESC')
+                    ->findAll($count, 0); 
     }
 
     public function getByFid($round_fid){
         
-        try { 
-            
-            $this->mBuilder->where('round_fid', $round_fid)
-                           ->getCompiledSelect(false);
-            $query = $this->mBuilder->get();
-            return $query->getRow();            
-        } catch (\Exception $e) {  
-            return NULL;
-        }
-        return NULL;
+        $this->find($round_fid);
     }
 
     
     public function searchCount($arrRqData){
         
-        try { 
-            
-            $where = "round_fid > 0 ";
-            if(strlen($arrRqData['start']) > 0){
-                $where .= " AND round_date >= '".$arrRqData['start']."' ";    
-            }
-            if(strlen($arrRqData['end']) > 0){
-                $where .= " AND round_date <= '".$arrRqData['end']."' ";    
-            }
-            if(strlen($arrRqData['round_id']) > 0){
-                $where .= " AND round_fid = '".$arrRqData['round_id']."' ";    
-            }
-
-            $this->mBuilder ->where($where)
-                            ->getCompiledSelect(false);
-
-            return $this->mBuilder->countAllResults();
-            
-        } catch (\Exception $e) {  
-            return 0;
+        $where = "round_fid > 0 ";
+        if(strlen($arrRqData['start']) > 0){
+            $where .= " AND round_date >= '".$arrRqData['start']."' ";    
         }
-        return 0;
+        if(strlen($arrRqData['end']) > 0){
+            $where .= " AND round_date <= '".$arrRqData['end']."' ";    
+        }
+        if(strlen($arrRqData['round_id']) > 0){
+            $where .= " AND round_num = '".$arrRqData['round_id']."' ";    
+        }
+
+        $data = $this->where($where)
+                ->findAll();
+
+        return count($data);
+            
     }
 
 
     
-    public function searchList($arrRqData, $page, $cntPer = 20){
-        
-        try { 
+    public function searchList($arrRqData, $page, $count = 20){
             
-            if($page < 1)
-                return NULL;
-            if($cntPer < 1)
-                return NULL;
-
-            $where = "round_fid > 0 ";
-            if(strlen($arrRqData['start']) > 0){
-                $where .= " AND round_date >= '".$arrRqData['start']."' ";    
-            }
-            if(strlen($arrRqData['end']) > 0){
-                $where .= " AND round_date <= '".$arrRqData['end']."' ";    
-            }
-            if(strlen($arrRqData['round_id']) > 0){
-                $where .= " AND round_fid = '".$arrRqData['round_id']."' ";    
-            }
-            
-            $this->mBuilder ->where($where)
-                            ->orderBy('round_fid', 'DESC')
-                            ->getCompiledSelect(false);
-
-            $query = $this->mBuilder->get($cntPer, $cntPer*($page-1));
-            return $query->getResult();
-            
-        } catch (\Exception $e) {  
+        if($page < 1)
             return NULL;
+        if($count < 1)
+            return NULL;
+
+        $where = "round_fid > 0 ";
+        if(strlen($arrRqData['start']) > 0){
+            $where .= " AND round_date >= '".$arrRqData['start']."' ";    
         }
-        return NULL;
+        if(strlen($arrRqData['end']) > 0){
+            $where .= " AND round_date <= '".$arrRqData['end']."' ";    
+        }
+        if(strlen($arrRqData['round_id']) > 0){
+            $where .= " AND round_num = '".$arrRqData['round_id']."' ";    
+        }
+        
+        return $this->where($where)
+                ->orderBy('round_fid', 'DESC')
+                ->findAll($count, $count*($page-1)); 
+
     }
 
 }

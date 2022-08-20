@@ -4,11 +4,11 @@ use App\Models\LogHist_Model;
 use App\Models\Captcha_Model;
 use App\Models\ConfGame_Model;
 use App\Models\PbRound_Model;
-use App\Models\Pc5Round_Model;
 use App\Models\PbBet_Model;
 use App\Models\MoneyHist_Model;
 use App\Models\Charge_Model;
 use App\Models\Exchange_Model;
+use App\Models\Follow_Model;
 
 class Api extends BaseController
 {
@@ -156,8 +156,8 @@ class Api extends BaseController
             $objMember = $this->member_model->getByUid($uid);
 
 			$objCoinConf = $this->confsite_model->getConf(CONF_GM_COIN);
-			if($objCoinConf->conf_active == 0){
-				$objMember->mb_game = 0;
+			if(!is_null($objCoinConf) && $objCoinConf->conf_active == PERMIT_CANCEL){
+				$objMember->mb_game = GAME_BOGLE_BALL;
 			}
 
 			$arrResult['coin'] = $objCoinConf->conf_active;
@@ -199,28 +199,33 @@ class Api extends BaseController
 
             $confgame_model = new ConfGame_Model();
 			$pbround_model = new PbRound_Model();
-			$pc5round_model = new Pc5Round_Model();
-
+			$pbround_model->setType($gameId);
 			$uid = $this->session->uid;
             $objMember = $this->member_model->getByUid($uid);
 
 			$objConfPb = $confgame_model->getById($gameId);
 
-			$arrRoundData = getPbRoundTimes($objConfPb);
-
-			if($gameId == GAME_POWERBALL){
-				$arrRoundData['game'] = GAME_POWERBALL;
+			if($gameId == GAME_POWER_BALL){
+				$arrRoundData = getPbRoundTimes($objConfPb);
+				$arrRoundData['game'] = $gameId;
 				$arrRound = $pbround_model->gets(1);
 				if(count($arrRound) > 0){	
 					calcRoundId($arrRound[0], $arrRoundData);
 				} else $arrRoundData['round_id'] = 10001;		
-			} else if($gameId == GAME_COIN_5){
-				$arrRoundData['game'] = GAME_COIN_5;
-				$arrRound = $pc5round_model->gets(1);
+			} else if($gameId == GAME_COIN5_BALL){
+				$arrRoundData = getPbRoundTimes($objConfPb);
+				$arrRoundData['game'] = $gameId;
+				$arrRound = $pbround_model->gets(1);
 				if(count($arrRound) > 0){	
 					$arrRoundData['round_id'] = $arrRound[0]->round_fid + 1;
 				} else $arrRoundData['round_id'] = 10001;	
-	
+			} else if($gameId == GAME_BOGLE_BALL){
+				$arrRoundData = getBbRoundTimes($objConfPb);
+				$arrRoundData['game'] = $gameId;
+				$arrRound = $pbround_model->gets(1);
+				if(count($arrRound) > 0){	
+					$arrRoundData['round_id'] = $arrRound[0]->round_fid + 1;
+				} else $arrRoundData['round_id'] = 10001;	
 			}
 
 			$arrResult['data'] = $arrRoundData;
@@ -254,34 +259,39 @@ class Api extends BaseController
 
 			$gameId = intval($arrBetData['game']);
 
-			//회차점검시간
-			if($gameId == GAME_POWERBALL && InvalidGameTime()) {
-				$objMember->emp_state_active = 0;
-			}
-
 			$confgame_model = new ConfGame_Model();
 			$pbround_model = new PbRound_Model();
-			$pc5round_model = new Pc5Round_Model();
+			$pbround_model->setType($gameId);
 			$moneyhist_model = new MoneyHist_Model();
 			$pbbet_model = new PbBet_Model();
 
-			$arrRoundData = getPbRoundInfo($gameId);					//계산된 회차결과
 			$iRoundState = 0;
 
-			if($gameId == GAME_POWERBALL){
+			if($gameId == GAME_POWER_BALL){
+				$arrRoundData = getPbRoundInfo();					//계산된 회차결과
 				$arrRoundInfo = $pbround_model->gets(1);		//등록된 회차
 				if(count($arrRoundInfo)>0 && $arrRoundData['round_no'] == $arrBetData['round_no']){
 				
 					$iRoundState = calcRoundId($arrRoundInfo[0], $arrRoundData);				
 				}
-			}
-			else if($gameId == GAME_COIN_5){
-				$arrRoundInfo = $pc5round_model->gets(1);		//등록된 회차
+			} else if($gameId == GAME_COIN5_BALL){
+				$arrRoundData = getPbRoundInfo();					//계산된 회차결과
+				$arrRoundInfo = $pbround_model->gets(1);		//등록된 회차
 
 				$objCoinConf = $this->confsite_model->getConf(CONF_GM_COIN);
 				if($objCoinConf->conf_active == 0){
 					$iRoundState = 0;
 				} else if(count($arrRoundInfo)>0 && $arrRoundData['round_no'] == $arrBetData['round_no']){
+					
+					$arrRoundData['round_id'] = $arrRoundInfo[0]->round_fid + 1;
+					$iRoundState = 1;
+					
+				} else $arrRoundData['round_id'] = 1;
+			} else if($gameId == GAME_BOGLE_BALL){
+				$arrRoundData = getBRoundInfo(ROUND_2MIN);					//계산된 회차결과
+				$arrRoundInfo = $pbround_model->gets(1);		//등록된 회차
+				
+				if(count($arrRoundInfo)>0 && $arrRoundData['round_no'] == $arrBetData['round_no']){
 					
 					$arrRoundData['round_id'] = $arrRoundInfo[0]->round_fid + 1;
 					$iRoundState = 1;
@@ -307,11 +317,13 @@ class Api extends BaseController
 				if($iResult == 1){
 					$arrEmpRatio = $this->member_model->getEmployeePbRatio($objMember, $arrBetData['amount']);
 					
-					//배팅에 성공하면 거래내역에 반영, 유저머니 변경
-					$moneyhist_model->registerMoneyBet($objMember, $arrBetData);
-					$moneyhist_model->registerPointBetOrCancel($objMember, $arrEmpRatio[1][2], true);
-					if($this->member_model->updateAssets($objMember->mb_fid, 0-$arrBetData['amount'], $arrEmpRatio[1][2]))
+					// $moneyhist_model->registerPointBetOrCancel($objMember, $arrEmpRatio[1][2], true);
+					// if($this->member_model->updateAssets($objMember, 0-$arrBetData['amount'], $arrEmpRatio[1][2]))
+					if($this->member_model->updateAssets($objMember, 0-$arrBetData['amount'])){
+						//배팅에 성공하면 거래내역에 반영, 유저머니 변경
+						$moneyhist_model->registerMoneyBet($objMember, $arrBetData);
 						$iBetFid = $pbbet_model->registerBet($arrBetData, $objMember, $arrEmpRatio);
+					}
 					
 				}	
 			} else {
@@ -320,17 +332,17 @@ class Api extends BaseController
 
 			if($iResult == 1 && $iBetFid>0){				
 
-				for($i=0; $i<1; $i++){
-					if($arrEmpRatio[$i][0] > 0 && $arrEmpRatio[$i][2] > 0 ){
-						$objEmp = $this->member_model->getByFid($arrEmpRatio[$i][0]);
-						if(!is_null($objEmp)){
-							$moneyhist_model->registerPointBetOrCancel($objEmp, $arrEmpRatio[$i][2], true);
-							$this->member_model->updateAssets($arrEmpRatio[$i][0], 0, $arrEmpRatio[$i][2]);
-						} 
+				// for($i=0; $i<1; $i++){
+				// 	if($arrEmpRatio[$i][0] > 0 && $arrEmpRatio[$i][2] > 0 ){
+				// 		$objEmp = $this->member_model->getByFid($arrEmpRatio[$i][0]);
+				// 		if(!is_null($objEmp)){
+				// 			$moneyhist_model->registerPointBetOrCancel($objEmp, $arrEmpRatio[$i][2], true);
+				// 			$this->member_model->updateAssets($objEmp, 0, $arrEmpRatio[$i][2]);
+				// 		} 
 						
 						
-					}
-				}
+				// 	}
+				// }
 			}
 
 			if($iResult == 1 && $iBetFid>0){
@@ -356,18 +368,24 @@ class Api extends BaseController
             $arrResult['status'] = STATUS_LOGOUT;		
         } else {
 			
-			$pbround_model = new PbRound_Model();
 			$pbbet_model = new PbBet_Model();
 			$moneyhist_model = new MoneyHist_Model();
 			$confgame_model = new ConfGame_Model();
 
 			$uid = $this->session->uid;
             $objMember = $this->member_model->getByUid($uid);
-			$objConfPb = $confgame_model->getById(1);
-
-			$arrRoundData = getPbRoundTimes($objConfPb);
-
 			$objBet = $pbbet_model->getByFid($arrRqData['bet_id']);
+
+			if(!is_null($objBet)){
+				$objConfPb = $confgame_model->getById($objBet->bet_game);
+
+				if($objBet->bet_game == GAME_BOGLE_BALL){
+					$arrRoundData = getBbRoundTimes($objConfPb);
+				}
+				else $arrRoundData = getPbRoundTimes($objConfPb);
+				writeLog($objBet->bet_game);
+			}
+			
 			if( is_null($objBet)) {
 				$arrResult['status'] = STATUS_FAIL;
 			} else if( $objBet->bet_mb_uid !== $uid ) {
@@ -377,24 +395,23 @@ class Api extends BaseController
 			} else if( ($objBet->bet_round_no == $arrRoundData['round_no'] || $objBet->bet_round_no == $arrRoundData['round_no']-1)  
 						&& InValidBetTime($arrRoundData)){
 				$arrResult['status'] = STATUS_FAIL;
-			} /*else if( $objBet->bet_round_no != $arrRoundData['round_no']-1) {
-					$arrResult['status'] = STATUS_FAIL;
-			} */
+			} 
 			else {
 
 				//총판포인트 취소
-				$objEmp = $this->member_model->getByFid($objMember->mb_emp_fid);
-				if(!is_null($objEmp)){
-					$moneyhist_model->registerPointBetOrCancel($objEmp, $objBet->bet_agen_amount, false);
-					$this->member_model->updateAssets($objEmp->mb_fid, 0, 0-$objBet->bet_agen_amount);
-				} 
+				// $objEmp = $this->member_model->getByFid($objMember->mb_emp_fid);
+				// if(!is_null($objEmp)){
+				// 	$moneyhist_model->registerPointBetOrCancel($objEmp, $objBet->bet_agen_amount, false);
+				// 	$this->member_model->updateAssets($objEmp, 0, 0-$objBet->bet_agen_amount);
+				// } 
 
-				//매장 머니 취소
-				$moneyhist_model->registerMoneyCancel($objMember, $objBet->bet_money);
-				$moneyhist_model->registerPointBetOrCancel($objMember, $objBet->bet_empl_amount, false);
+				// $moneyhist_model->registerPointBetOrCancel($objMember, $objBet->bet_empl_amount, false);
 				
-				if($this->member_model->updateAssets($objMember->mb_fid, $objBet->bet_money, 0-$objBet->bet_empl_amount))
-					$pbbet_model->cancelBet($objBet, $objMember);
+				if($this->member_model->updateAssets($objMember, $objBet->bet_money)){
+					//매장 머니 취소
+					$moneyhist_model->registerMoneyCancel($objMember, $objBet->bet_money);
+					$pbbet_model->cancelBet($objBet);
+				}
 
 				$arrResult['status'] = STATUS_SUCCESS;
 			}			
@@ -451,18 +468,27 @@ class Api extends BaseController
 			$nGameId = $arrReqData['game_id'];
 
             $pbbet_model = new PbBet_Model();
-			
 			$arrBet = null;
 
-			if($nGameId == GAME_POWERBALL){
+			if($nGameId == GAME_POWER_BALL){
 				$arrBet = $pbbet_model->getByRoundId($nRoundId, $nGameId, $uid);
-			} else if($nGameId == GAME_COIN_5){
+			} else if($nGameId == GAME_COIN5_BALL){
 				
 				$strDate = date( 'Y-m-d', time() );
 				if($nRoundId < 1){
 					$strDate = date('Y-m-d', strtotime("-1 day", $tmNow));
 					$nRoundId = 288 + $nRoundId;
 				} else if($nRoundId > 288)
+					$nRoundId = 1;
+
+				$arrBet = $pbbet_model->getByRoundNo($strDate, $nRoundId, $nGameId, $uid);
+			} else if($nGameId == GAME_BOGLE_BALL){
+				
+				$strDate = date( 'Y-m-d', time() );
+				if($nRoundId < 1){
+					$strDate = date('Y-m-d', strtotime("-1 day", $tmNow));
+					$nRoundId = 720 + $nRoundId;
+				} else if($nRoundId > 720)
 					$nRoundId = 1;
 
 				$arrBet = $pbbet_model->getByRoundNo($strDate, $nRoundId, $nGameId, $uid);
@@ -534,16 +560,14 @@ class Api extends BaseController
 		{
             $result->status = STATUS_LOGOUT;		
         } else {
-			if(intval($arrReqData['game']) == GAME_COIN_5){
-				$pc5round_model = new Pc5Round_Model();
-				$count = $pc5round_model->searchCount($arrReqData);	
-			} else{
-				$pbround_model = new PbRound_Model();
-				$count = $pbround_model->searchCount($arrReqData);	
-			}
+			$gameId = intval($arrReqData['game']);
+			$pbround_model = new PbRound_Model();
+			$pbround_model->setType($gameId);
+
+			$count = $pbround_model->searchCount($arrReqData);	
 			
 			$result->data = $count;
-			$result->game = intval($arrReqData['game']);
+			$result->game = $gameId;
 			$result->status = STATUS_SUCCESS;
         }
 		
@@ -563,17 +587,14 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 
-			if(intval($arrReqData['game']) == GAME_COIN_5){
-				$pc5round_model = new Pc5Round_Model();
-				$arrRound = $pc5round_model->searchList($arrReqData, $arrReqData['page'], $arrReqData['cntper']);
+			$gameId = intval($arrReqData['game']);
+			$pbround_model = new PbRound_Model();
+			$pbround_model->setType($gameId);
 
-			} else {
-				$pbround_model = new PbRound_Model();
-				$arrRound = $pbround_model->searchList($arrReqData, $arrReqData['page'], $arrReqData['cntper']);
-			}
+			$arrRound = $pbround_model->searchList($arrReqData, $arrReqData['page'], $arrReqData['cntper']);
 			
 			$result->data = $arrRound;
-			$result->game = intval($arrReqData['game']);
+			$result->game = $gameId;
 			$result->status = STATUS_SUCCESS;
         }
 		
@@ -668,7 +689,7 @@ class Api extends BaseController
 			$moneyhist_model = new MoneyHist_Model();
 
 			if($objMember->mb_point > 0 ) {
-				$this->member_model->updateAssets($objMember->mb_fid, $objMember->mb_point, 0-$objMember->mb_point);
+				$this->member_model->updateAssets($objMember, $objMember->mb_point, 0-$objMember->mb_point);
 				$moneyhist_model->registerPointToMoney($objMember, $objMember->mb_point);
 			}			
 
@@ -857,8 +878,8 @@ class Api extends BaseController
 			}*/ else {
 				$objMember->mb_ech_uid = $objEmp->mb_uid;
 				$objEmp->mb_ech_uid = $objMember->mb_uid;
-				$this->member_model->updateAssets($objMember->mb_fid, 0-$arrReqData['amount']);
-				$this->member_model->updateAssets($objEmp->mb_fid, $arrReqData['amount']);
+				$this->member_model->updateAssets($objMember, 0-$arrReqData['amount']);
+				$this->member_model->updateAssets($objEmp, $arrReqData['amount']);
 
 				$moneyhist_model->registerExchange($objMember, $arrReqData['amount']);
 				$moneyhist_model->registerExchangeTo($objEmp, $arrReqData['amount']);
@@ -1191,7 +1212,264 @@ class Api extends BaseController
 
 	}
 
+	function get_follow(){
+		
+		if(is_login()) {
 
+			$modelFollow = new Follow_Model();
+			$user_id = $this->session->uid;			
+			$objUser = $this->member_model->getByUid($user_id);
+
+			$objFollow = $modelFollow->getByUser($objUser->mb_fid); 
+			
+			$arrResult['data'] = $objFollow;
+			$arrResult['status'] = "success";
+			echo json_encode($arrResult);
+		}
+		else{//logout		
+			$arrResult['status'] = "logout";
+			echo json_encode($arrResult);	
+		}
+	}
+
+	function save_follow(){
+		$jsonData = $_REQUEST['json_'];
+		$arrReqData = json_decode($jsonData, true);
+		
+		if(is_login()) {
+
+			$modelFollow = new Follow_Model();
+			$user_id = $this->session->uid;			
+			$objUser = $this->member_model->getByUid($user_id);
+			$arrInfo['fl_mb_fid'] = $objUser->mb_fid;
+			$arrInfo['fl_update'] = date("Y-m-d H:i:s");
+
+			$arrReqData['uid'] = trim($arrReqData['uid']);
+			$follower = null;
+			if(strlen($arrReqData['uid']) > 0)
+				$follower = $this->member_model->getByUid($arrReqData['uid']);
+			
+			if(strlen($arrReqData['uid']) > 0 && !$this->member_model->permittedMember($follower)) {
+				$arrResult['msg'] = "따라가기 아이디를 정확히 설정해 주세요";
+				$arrResult['status'] = "fail";
+			} else {
+				if($arrReqData['game'] == GAME_POWER_BALL){
+					$arrInfo['fl_pb_uid'] = $arrReqData['uid'];
+					$arrInfo['fl_pb_rate'] = $arrReqData['rate'];
+					$arrInfo['fl_pb_stop'] = $arrReqData['stop'];
+					$modelFollow->saveByUser($arrInfo);
+				} else if($arrReqData['game'] == GAME_BOGLE_BALL){
+					$arrInfo['fl_bb_uid'] = $arrReqData['uid'];
+					$arrInfo['fl_bb_rate'] = $arrReqData['rate'];
+					$arrInfo['fl_bb_stop'] = $arrReqData['stop'];
+					$modelFollow->saveByUser($arrInfo);
+				} else if($arrReqData['game'] == GAME_EOS5_BALL){
+					$arrInfo['fl_e5_uid'] = $arrReqData['uid'];
+					$arrInfo['fl_e5_rate'] = $arrReqData['rate'];
+					$arrInfo['fl_e5_stop'] = $arrReqData['stop'];
+					$modelFollow->saveByUser($arrInfo);
+				} else if($arrReqData['game'] == GAME_COIN5_BALL){
+					$arrInfo['fl_c5_uid'] = $arrReqData['uid'];
+					$arrInfo['fl_c5_rate'] = $arrReqData['rate'];
+					$arrInfo['fl_c5_stop'] = $arrReqData['stop'];
+					$modelFollow->saveByUser($arrInfo);
+				} 
+	
+				$arrResult['status'] = "success";
+			}
+			
+			echo json_encode($arrResult);
+		}
+		else{//logout		
+			$arrResult['status'] = "logout";
+			echo json_encode($arrResult);	
+		}
+	}
+
+
+	public function bet_follow(){
+
+		$jsonData = $_REQUEST['json_'];
+		$arrReqData = json_decode($jsonData, true);
+		
+		if(is_login()) {
+			$moneyhist_model = new MoneyHist_Model();
+			$follow_model = new Follow_Model();
+			$confgame_model = new ConfGame_Model();
+
+			$user_id = $this->session->uid;			
+			$objUser = $this->member_model->getByUid($user_id);
+			
+			$arrFollow = $follow_model->getFollower($arrReqData['game'], $user_id);
+			
+			$fids = [];
+			foreach($arrFollow as $follow){
+				$fids[] = $follow->fl_mb_fid;
+			}
+
+			$arrMember = $this->member_model->getByFids($fids);
+			$objConfig = $confgame_model->find($arrReqData['game']);
+
+			$iResult = 0;
+			$iBetId = 0;
+			//서버 점검상태 확인
+			if($this->confsite_model->IsMaintain()) {
+				$iResult = 2;
+			} else if(count($arrMember) < 1){
+				$iResult = 1;
+			} else {
+
+				$arrBetData['game'] = $arrReqData['game'];
+				$objBet = null;
+				$pbbet_model = new PbBet_Model();
+
+				if($arrBetData['game'] == GAME_POWER_BALL){							//파워볼 일회차 베팅
+					$objBet = $pbbet_model->find($arrReqData['betId']);
+					$arrRoundData = getPbRoundTimes($objConfig);
+				} else if($arrBetData['game'] == GAME_BOGLE_BALL){					//파워볼 일회차 베팅
+					$objBet = $pbbet_model->find($arrReqData['betId']);
+					$arrRoundData = getBbRoundTimes($objConfig);
+				} else if($arrBetData['game'] == GAME_EOS5_BALL){					//파워볼 일회차 베팅
+					$objBet = $pbbet_model->find($arrReqData['betId']);
+					$arrRoundData = getPbRoundTimes($objConfig);
+				} else if($arrBetData['game'] == GAME_COIN5_BALL){					//파워볼 일회차 베팅
+					$objBet = $pbbet_model->find($arrReqData['betId']);
+					$arrRoundData = getPbRoundTimes($objConfig);
+				} 
+				
+				if(is_null($objBet)){
+					$iResult = 0;
+				} else {
+					
+					$arrBetData['round_no'] = $objBet->bet_round_no;
+					$arrBetData['round_id'] = $objBet->bet_round_fid;
+					$arrBetData['round_date'] = $objBet->bet_round_date;
+					$arrBetData['mode'] = $objBet->bet_mode;
+					$arrBetData['target'] = $objBet->bet_target;
+					$arrBetData['amount'] = $objBet->bet_money;
+					$arrBetData['ratio'] = $objBet->bet_ratio;
+					$arrBetData['fol_bet'] = $objBet->bet_fid;
+					$arrBetData['fol_user'] = $objUser->mb_fid;
+
+					foreach($arrMember as $member){
+						$member->emp_state_active = PERMIT_OK;
+						if(!$this->member_model->permittedMember($member)){
+							continue;
+						}
+						$rate = findFollowRate($arrBetData['game'], $arrFollow, $member->mb_fid);
+						$arrBetData['amount'] = intval($objBet->bet_money * $rate);
+						$iResult = isEnablePbBet($arrBetData, $member, $objConfig, $arrRoundData);
+
+						if($iResult == 1){
+							$arrBetStatist = $pbbet_model->getBetStatist($member, $arrRoundData, $arrBetData['game'], $arrBetData['type']);
+							$iResult = isLimitAmount($arrBetData, $member, $arrBetStatist);
+						}
+
+						if($iResult == 1){
+							$arrEmpRatio = $this->member_model->getEmployeePbRatio($member, $arrBetData['amount']);
+							//베팅에 성공하면 거래내역에 반영,유저머니 변경
+							if($this->member_model->updateAssets($member, 0-$arrBetData['amount'])){
+								$iBetId = $pbbet_model->registerBet($arrBetData, $member, $arrEmpRatio);
+								$moneyhist_model->registerMoneyBet($member, $arrBetData);
+							}
+						}
+
+					}	
+
+				}
+					
+			}
+
+			$arrResult['data'] = $iResult;
+			if($iResult == 1 && $iBetId > 0){
+				$arrResult['status'] = "success";				
+			}
+			else if($iResult == 2 || $iResult == 3){
+				$arrResult['status'] = "stop";
+				// $arrResult['msg'] = "베팅이 차단되었습니다.";
+			} else if($iResult == 4){
+				$arrResult['status'] = "fail";
+				// $arrResult['msg'] = "최소베팅금액보다 작은 금액으로는 베팅하실 수 없습니다.";
+			} else if($iResult == 5){
+				$arrResult['status'] = "fail";
+				// $arrResult['msg'] = "최대베팅금액을 초과하셨습니다.";
+			} else if($iResult == 6){
+				$arrResult['status'] = "fail";
+				// $arrResult['msg'] = "베팅금액이 보유금액을 초과하셨습니다.";
+			} else if($iResult == 7){
+				$arrResult['status'] = "fail";
+				// $arrResult['msg'] = "최대적중금액을 초과하셨습니다.";
+			}
+			else{
+				$arrResult['status'] = "fail";
+				$arrResult['msg'] = "베팅이 실패되었습니다.";
+			}	
+
+			echo json_encode($arrResult);
+		}
+		else{//logout		
+			
+			$arrResult['status'] = "logout";
+			echo json_encode($arrResult);	
+		}
+	}
+
+	
+	public function follow_cancel(){
+
+		$jsonData = $_REQUEST['json_'];
+		$arrReqData = json_decode($jsonData, true);
+		
+		if(is_login()) {
+			$moneyhist_model = new MoneyHist_Model();
+			$confgame_model = new ConfGame_Model();
+
+			$user_id = $this->session->uid;			
+			$objUser = $this->member_model->getByUid($user_id);
+			
+			$pbbet_model = new PbBet_Model();
+
+			$iResult = 0;
+			$objBet = $pbbet_model->find($arrReqData['bet_id']);
+			if(is_null($objBet) ){
+				$iResult = 2;		//베팅아이디 오류
+			} else {
+				$arrBet = $pbbet_model->followBet($arrReqData['bet_id']);
+
+				foreach($arrBet as $objBet){
+					if($objBet->bet_state != BET_WAIT)				//정산완료
+						continue;
+					if($pbbet_model->cancelBet($objBet)){
+						$objMember = $this->member_model->getByUid($objBet->bet_mb_uid);
+						if(!is_null($objMember) && $objBet->bet_money > 0 && $this->member_model->updateAssets($objMember, $objBet->bet_money)){
+							$moneyhist_model->registerMoneyCancel($objMember, $objBet->bet_money);
+						}
+					}	
+				}
+				$iResult = 1;
+			}
+
+			$arrResult['data'] = $iResult;	
+
+			if($iResult == 1){
+				$arrResult['status'] = "success";	
+			} else if($iResult == 5){
+				$arrResult['status'] = "fail";	
+				$arrResult['msg'] = "베팅을 취소할수 없습니다.";	
+			} else {
+				$arrResult['status'] = "fail";	
+				$arrResult['msg'] = "거절되었습니다.";	
+			}
+			echo json_encode($arrResult);	
+
+		}
+		else{//logout		
+			
+			$arrResult['status'] = "logout";
+			echo json_encode($arrResult);	
+		}
+	}
+	
 
 
 

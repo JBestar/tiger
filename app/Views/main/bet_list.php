@@ -3,8 +3,8 @@
         <div class="divSearch">
             게임종류 : <select id="selectGameType" style="padding:2px 15px; min-height:24px;" name="selectGameType" onchange="reqSearch();">
 				<option value="-1" selected>전체</option>
-                <option value="0">동행파워</option>
-                <option value="1">코인파워</option>            
+                <option value="2">보글볼</option>            
+                <option value="1">코인볼</option>            
 			</select>
             <input type="date" id="inputDateS" name="inputDateS" value="<?php echo date('Y-m-d'); ?>" class="inputDate hasDatepicker">&nbsp;~&nbsp;
             <input type="date" id="inputDateE" name="inputDateE" value="<?php echo date('Y-m-d'); ?>" class="inputDate hasDatepicker">
@@ -61,4 +61,8 @@
             </table>
         </div>
 
-        <script src="/assets/js/bet_list.js"></script>
+        <?php if($_ENV['CI_ENVIRONMENT'] == ENV_PRODUCTION) :?>
+            <script src="/assets/js/bet_list.js?v=1"></script>
+        <?php else :?>
+            <script src="/assets/js/bet_list.js?v=<?=time();?>"></script>
+        <?php endif ?>

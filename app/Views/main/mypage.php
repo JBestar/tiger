@@ -22,11 +22,6 @@
 			전환
 		</div>
 
-
-        <!-- span style="position:absolute; left:10px; top:130px; font-weight:bold;">출금 비밀번호</span>
-        <input type="password" id="excPwd" style="position:absolute; left:100px; top:137px; width:120px;" />
-        <span style="position:absolute; left:230px; top:130px; font-weight:bold;">* 변경시에만 입력</span -->
-
         <span style="position:absolute; left:10px; top:160px; font-weight:bold;">휴대전화</span>
         <span style="position:absolute; left:100px; top:160px; font-weight:bold; color:red;">본사에서 수정이 가능하오니 담당자에게 연락 바랍니다.</span>
         <input type="hidden" id="inputPhone" style="position:absolute; left:100px; top:167px; width:120px;">
