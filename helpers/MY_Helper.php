@@ -1,7 +1,7 @@
 <?php
 
   //회차번호로부터 회차시작시간과 마감시간, 계산하는 함수-파워볼, 파워사다리
-    function getPbRoundTimes($objRoundInfo, $gameId){
+    function getPbRoundTimes($objRoundInfo){
       // date_default_timezone_set('Asia/Seoul');
       
       $nRoundNo = $objRoundInfo->round_num;
@@ -16,8 +16,6 @@
       //회차 시작시간설정      
       $strRoundEnd = $strNowDate." ".$nHour.":".$nMinute.":"."0";
       $tmRoundEnd = strtotime($strRoundEnd);
-      if($gameId == GAME_POWERBALL)
-        $tmRoundEnd = strtotime("-".TM_OFFSET." seconds", $tmRoundEnd);
 
       $arrRoundInfo['round_end'] = date("Y-m-d H:i:s", $tmRoundEnd);
       //회차 시작시간설정
@@ -30,12 +28,9 @@
 
 
      //이전회차번호, 날자 계산하는 함수-파워볼, 파워사다리
-    function getPbBeforeRoundInfo($gameId){
+    function getPbBeforeRoundInfo(){
 
-      //$tmNow = mktime('23','59','40','6','8','2021') + TM_OFFSET;
       $tmNow = time() ;
-      if($gameId == GAME_POWERBALL)
-        $tmNow += TM_OFFSET;
 
       $nYear = date("Y",$tmNow);
       $nMonth = date("m",$tmNow);
@@ -61,17 +56,10 @@
 
     
     //전전회차번호, 날자 계산하는 함수-파워볼, 파워사다리
-    function getPbLastRoundInfo($gameId){
+    function getPbLastRoundInfo(){
 
-      //$tmNow = mktime('23','59','40','6','8','2021') + TM_OFFSET;
-      $tmNow = time() ;
-      if($gameId == GAME_POWERBALL)
-        $tmNow += TM_OFFSET;
+      $tmNow = time();
         
-      $nYear = date("Y",$tmNow);
-      $nMonth = date("m",$tmNow);
-      $nDay = date("d",$tmNow);
-
       $nHour = date("G",$tmNow);
       $nMin = date("i",$tmNow);
       
@@ -85,11 +73,80 @@
       else 
         $strDate = date( 'Y-m-d', $tmNow );
       
+      $arrRoundInfo['round_no'] = $nRoundNo;
+      $arrRoundInfo['round_date'] = $strDate;
+
+      return $arrRoundInfo;
+    }
+
+    //이전회차번호, 날자 계산하는 함수-보글파워볼
+    function getBbBeforeRoundInfo(){
+
+      $tmNow = time();
+      
+      $nHour = date("G",$tmNow);
+      $nMin = date("i",$tmNow);
+      
+      $nSumMinutes = $nHour * 60 + $nMin;
+      $nRoundNo = floor($nSumMinutes / 2) ;
+      $nRoundNo = $nRoundNo % 720 ;
+      if($nRoundNo == 0) {
+        $nRoundNo = 720;
+        $strDate = date('Y-m-d', strtotime("-1 day", $tmNow));
+      } else 
+        $strDate = date( 'Y-m-d', $tmNow );
       
       $arrRoundInfo['round_no'] = $nRoundNo;
       $arrRoundInfo['round_date'] = $strDate;
 
       return $arrRoundInfo;
+    }
+
+    function getBbLastRoundInfo(){
+
+      $tmNow = time();
+      
+      $nHour = date("G",$tmNow);
+      $nMin = date("i",$tmNow);
+      
+      $nSumMinutes = $nHour * 60 + $nMin -2;
+      $nRoundNo = floor($nSumMinutes / 2) ;
+      $nRoundNo = $nRoundNo % 720 ;
+      if($nRoundNo < 1) {
+        $nRoundNo = 720 + $nRoundNo;
+        $strDate = date('Y-m-d', strtotime("-1 day", $tmNow));
+      } else 
+        $strDate = date( 'Y-m-d', $tmNow );
+      
+      $arrRoundInfo['round_no'] = $nRoundNo;
+      $arrRoundInfo['round_date'] = $strDate;
+
+      return $arrRoundInfo;
+    }
+
+    
+    //회차번호로부터 회차시작시간과 마감시간, 계산하는 함수-보글파워볼, 보글사다리
+    function getBRoundTimes($objRoundInfo, $roundMin){
+      //date_default_timezone_set('Asia/Seoul');
+      
+      $nRoundNo = $objRoundInfo->round_num;
+      $nSumMinutes = $nRoundNo * $roundMin ;
+      $nHour = $nSumMinutes / 60;
+      $nHour = (int)$nHour;
+      $nMinute = $nSumMinutes % 60;
+      
+      $arrRoundInfo['round_no'] =  $objRoundInfo->round_num;
+      //날자는 이전회차 날자
+      $strNowDate = $objRoundInfo->round_date;
+      //회차 시작시간설정      
+      $strRoundEnd = $strNowDate." ".$nHour.":".$nMinute.":"."0";
+      $tmRoundEnd = strtotime($strRoundEnd);
+      $arrRoundInfo['round_end'] = date("Y-m-d H:i:s", $tmRoundEnd);
+      //회차 시작시간설정
+      $tmRoundStart = strtotime("-".$roundMin." minutes", $tmRoundEnd);
+      $arrRoundInfo['round_start'] = date("Y-m-d H:i:s", $tmRoundStart);
+      
+      return $arrRoundInfo; 
     }
 
     function writeLog($fLog, $tContent, $bTm = true){

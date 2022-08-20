@@ -34,8 +34,8 @@
         $arrDirSite[1] = $arrConfig['dir_admin'];
     }
 
-    $strDate = date( 'Y-m-d', time());
-	$fLog = fopen($tRootDir."/log/acc_".$strDate, "a") ;
+    $fName = date( 'Y-m-d', time());
+	$fLog = fopen($tRootDir."/log/acc_".$fName, "a") ;
 
 	sleep(1);
 
@@ -48,115 +48,139 @@
 
 	$bPc5Acc = false; 
 	$bPc5BeforeAcc = false; 
+	$bBgbAcc = false; 
+	$bBgbBeforeAcc = false; 
 	$bAccStart = false;
 
 	$logHead = "";
 
 	while(true){
 
-			$tmNow = time()+TM_OFFSET;
-			$nHour = date("G",$tmNow);
-			$nMin = date("i",$tmNow);
-			$nSec = date("s",$tmNow);
-			
-			//로그파일 
-			if($nHour == 0 && $nMin == 0 && $nSec < 3) {
+		$tmNow = time();
+		$nHour = date("G",$tmNow);
+		$nMin = date("i",$tmNow);
+		$nSec = date("s",$tmNow);
+		
+		//로그파일 
+		if($nHour == 0 && $nMin == 0 && $nSec < 3) {
+			$strDate = date( 'Y-m-d', $tmNow );
+			if($fName !== $strDate){
 				if($fLog)
 					fclose($fLog);
-
-				$strDate = date( 'Y-m-d', $tmNow );
-				$fLog = fopen($tRootDir."/log/acc_".$strDate, "a") ;
-			
-				writeLog($fLog, $logHead."Log File--".$strDate);
-
+				$fName = $strDate;
+				$fLog = fopen($tRootDir."/log/acc_".$fName, "a") ;
+				writeLog($fLog, $logHead."Log File--".$fName);
 			}
-			if($nHour == 4 && $nMin == 3 && $nSec < 3 ){
-				$tContent = "clear-captcha";
-				writeLog($fLog, $logHead.$tContent);
+		}
+		if($nHour == 4 && $nMin == 3 && $nSec < 3 ){
+			$tContent = "clear-captcha";
+			writeLog($fLog, $logHead.$tContent);
 
-				$objServLogic->clearCaptcha($arrDirSite);
-			}
+			$objServLogic->clearCaptcha($arrDirSite);
+		}
+
+		$nSecSum = ($nMin%10)*60 + $nSec;
+		//파워볼 회차등록
+		if($bPbAccTime && !$bPbAcc && ( ($nSecSum>= 3 && $nSecSum<= 55) || ( $nSecSum>= 303 && $nSecSum<= 355) ) ){
 			
-			$nMinSum = $nHour*60 + $nMin;
-			//운영시간:06~24
-			if($nMinSum > 360 || $nMinSum < 5){
-				$bPbAccTime = true;
+			$bAccStart = true;
+			
+			$tContent = "ACCOUNT-pb-start";
+			writeLog($fLog, $logHead.$tContent);
+			
+			//파워볼 정산
+			$arrPbAccResult = $objServLogic->pbaccount(true, GAME_POWER_BALL);
+				
+			if($arrPbAccResult['status'] == "success"){
+				$bPbAcc = true;
+				$tContent = "ACCOUNT-pb-success";
 			} else {
-				$bPbAccTime = false;
+				$tContent = "ACCOUNT-pb-fail";
 			}
-
-
-			$nSecSum = ($nMin%10)*60 + $nSec;
-			//파워볼 회차등록
-			if($bPbAccTime && !$bPbAcc && ( ($nSecSum>= 5 && $nSecSum<= 75) || ( $nSecSum>= 303 && $nSecSum<= 375) ) ){
-				
-				$bAccStart = true;
-				
-				$tContent = "ACCOUNT-pb-start";
-				writeLog($fLog, $logHead.$tContent);
-				
-				//파워볼 정산
-				$arrPbAccResult = $objServLogic->pbaccount(true, GAME_POWERBALL);
-					
-				if($arrPbAccResult['status'] == "success"){
-					$bPbAcc = true;
-					$tContent = "ACCOUNT-pb-success";
-				} else {
-					$tContent = "ACCOUNT-pb-fail";
-				}
-				
-				writeLog($fLog, $logHead.$tContent);
-
-				//이전회차 정산
-				if(!$bPbBeforeAcc){
-					$tContent = "ACCOUNT-pb-last";
-					$arrPbAccBefore = $objServLogic->pbaccount(false, GAME_POWERBALL);
-					if($arrPbAccBefore['status']=="success")
-						$bPbBeforeAcc = true;
-
-					writeLog($fLog, $logHead.$tContent);
-				}
-
-			} if(!$bPc5Acc && (($nSecSum>= 23 && $nSecSum<= 95) || ($nSecSum>= 323 && $nSecSum<= 395) ) ){
-				$tContent = "ACCOUNT-pc5-start";
-				writeLog($fLog, $logHead.$tContent);
-				
-				$bAccStart = true;
-
-				//파워볼 정산
-				$arrPbAccResult = $objServLogic->pbaccount(true, GAME_COIN_5);
-					
-				if($arrPbAccResult['status'] == "success"){
-					$bPc5Acc = true;
-					$tContent = "ACCOUNT-pc5-success";
-				} else {
-					$tContent = "ACCOUNT-pc5-fail";
-				}
-				
-				writeLog($fLog, $logHead.$tContent);
-
-				//이전회차 정산
-				if(!$bPc5BeforeAcc){
-					$tContent = "ACCOUNT-pc5-last";
-					$arrPbAccBefore = $objServLogic->pbaccount(false, GAME_COIN_5);
-					if($arrPbAccBefore['status']=="success")
-						$bPc5BeforeAcc = true;
-
-					writeLog($fLog, $logHead.$tContent);
-				}
-			} else if( $bAccStart  && ( ($nSecSum>= 570 && $nSecSum< 600) || ($nSecSum>= 270 && $nSecSum< 300) ) ) {
-				$bAccStart = false;
-				$bPbAcc = false;
-				$bPbBeforeAcc = false;
-				$bPc5Acc = false;
-				$bPc5BeforeAcc = false;
-				$objServLogic->clearSession();	
-				$tContent = "=====Round Start=====";	
-				
-				writeLog($fLog, $logHead.$tContent);
-			}
-
 			
+			writeLog($fLog, $logHead.$tContent);
+
+			//이전회차 정산
+			if(!$bPbBeforeAcc){
+				$tContent = "ACCOUNT-pb-last";
+				$arrPbAccBefore = $objServLogic->pbaccount(false, GAME_POWER_BALL);
+				if($arrPbAccBefore['status']=="success")
+					$bPbBeforeAcc = true;
+
+				writeLog($fLog, $logHead.$tContent);
+			}
+
+		} 
+		
+
+		if(!$bPc5Acc && (($nSecSum>= 3 && $nSecSum<= 55) || ($nSecSum>= 303 && $nSecSum<= 355) ) ){
+			$tContent = "ACCOUNT-pc5-start";
+			writeLog($fLog, $logHead.$tContent);
+			
+			$bAccStart = true;
+
+			//파워볼 정산
+			$arrPbAccResult = $objServLogic->pbaccount(true, GAME_COIN5_BALL);
+				
+			if($arrPbAccResult['status'] == "success"){
+				$bPc5Acc = true;
+				$tContent = "ACCOUNT-pc5-success";
+			} else {
+				$tContent = "ACCOUNT-pc5-fail";
+			}
+			
+			writeLog($fLog, $logHead.$tContent);
+
+			//이전회차 정산
+			if(!$bPc5BeforeAcc){
+				$tContent = "ACCOUNT-pc5-last";
+				$arrPbAccBefore = $objServLogic->pbaccount(false, GAME_COIN5_BALL);
+				if($arrPbAccBefore['status']=="success")
+					$bPc5BeforeAcc = true;
+
+				writeLog($fLog, $logHead.$tContent);
+			}
+		} else if( $bAccStart  && ( ($nSecSum>= 570 && $nSecSum< 600) || ($nSecSum>= 270 && $nSecSum< 300) ) ) {
+			$bAccStart = false;
+			$bPbAcc = false;
+			$bPbBeforeAcc = false;
+			$bPc5Acc = false;
+			$bPc5BeforeAcc = false;
+			$objServLogic->clearSession();	
+			$tContent = "=====Round Start=====";	
+			
+			writeLog($fLog, $logHead.$tContent);
+		}
+
+		if(!$bBgbAcc && $nMin%2 == 0 && ($nSec>= 3 && $nSec<= 55) ){
+			$tContent = "ACCOUNT-bgb-start";
+			writeLog($fLog, $logHead.$tContent);
+			
+			//파워볼 정산
+			$arrPbAccResult = $objServLogic->bbaccount(true, GAME_BOGLE_BALL);
+				
+			if($arrPbAccResult['status'] == "success"){
+				$bBgbAcc = true;
+				$tContent = "ACCOUNT-bgb-success";
+			} else {
+				$tContent = "ACCOUNT-bgb-fail";
+			}
+			
+			writeLog($fLog, $logHead.$tContent);
+
+			//이전회차 정산
+			// if(!$bBgbBeforeAcc){
+			// 	$tContent = "ACCOUNT-bgb-last";
+			// 	$arrPbAccBefore = $objServLogic->bbaccount(false, GAME_BOGLE_BALL);
+			// 	if($arrPbAccBefore['status']=="success")
+			// 		$bBgbBeforeAcc = true;
+
+			// 	writeLog($fLog, $logHead.$tContent);
+			// }
+		} else if($bBgbAcc && $nMin%2 == 1 && ($nSec>=30 && $nSec <= 50 ) ){
+			$bBgbAcc = false;
+			$bBgbBeforeAcc = false;
+		}
 
 		sleep(3);
 		

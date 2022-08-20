@@ -13,7 +13,7 @@ class MoneyHistory_Model {
 
 	}
 
-    function registerAccountBet($objUser, $objBetData, $iType)
+    function registerAccountBet($objUser, $objBetData)
     {
         
         if(is_null($objUser)) return false;    
@@ -25,7 +25,7 @@ class MoneyHistory_Model {
 
         $strSql .= " VALUES ('".$objUser->mb_fid."', '".$objUser->mb_uid."', '";
         $strSql .= $objUser->mb_emp_fid."', '".$objBetData->bet_win_money."', '".$objUser->mb_money."', '";
-        $strSql .= ($objUser->mb_money+$objBetData->bet_win_money)."', '".$iType."', '";
+        $strSql .= ($objUser->mb_money+$objBetData->bet_win_money)."', '".MONEYCHANGE_WIN."', '";
         $strSql .= $objBetData->bet_round_fid."', '".$objBetData->bet_mode."', '";
         $strSql .= $objBetData->bet_target."', NOW() )";
 
@@ -34,6 +34,23 @@ class MoneyHistory_Model {
     }
 
 
+    function registerPointBet($objUser, $nPoint)
+    {        
+        if($nPoint == 0)
+            return true;
+            
+        if(is_null($objUser)) return false;    
+
+        $strSql = "INSERT INTO ".$this->mTableName." (money_mb_fid, money_mb_uid, money_mb_emp_fid, money_amount, money_before, ";
+        $strSql.= " money_after, money_change_type, money_update_time) " ;
+
+        $strSql .= " VALUES ('".$objUser->mb_fid."', '".$objUser->mb_uid."', '";
+        $strSql .= $objUser->mb_emp_fid."', '".$nPoint."', '".$objUser->mb_point."', '";
+        $strSql .= ($objUser->mb_point + $nPoint)."', '".POINTCHANGE_BET."', NOW() )";
+
+        return $this->mDbConn->query($strSql);
+        
+    }
 
 }
 
