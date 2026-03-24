@@ -3,20 +3,12 @@
 class PballRound_Model {
 
 	private $mDbConn ;
-	private $mTableName = 'round_powerball';
+	private $mTableName = 'round_pball';
 	
 
-	function __construct($dbConn, $gameId)
+	function __construct($dbConn)
 	{
 		$this->mDbConn = $dbConn;
-		switch($gameId){
-			case GAME_POWER_BALL:   $this->mTableName = 'round_powerball';   break;
-			case GAME_BOGLE_BALL:   $this->mTableName = 'round_bgb';   break;
-			case GAME_EOS5_BALL:    $this->mTableName = 'round_eos5';    break;
-			case GAME_COIN5_BALL:   $this->mTableName = 'round_coin5';   break;
-			default: break;
-		}
-		
 	}
 
 	public function getByFid($nRoundFid){
@@ -37,11 +29,12 @@ class PballRound_Model {
     }
 	
 
-    public function getByDate($nRoundNo, $strDate){
+    public function getByDate($nGameId, $nRoundNo, $strDate){
 
     	$strSql = "SELECT * FROM ".$this->mTableName;
-    	$strSql.= " WHERE round_num = '".$nRoundNo."' ";
+    	$strSql.= " WHERE round_game = '".$nGameId."' ";
     	$strSql.= " AND round_date = '".$strDate."' ";
+    	$strSql.= " AND round_num = '".$nRoundNo."' ";
 
     	$arrResult = null;
     	if($objResult = $this->mDbConn->query($strSql)){

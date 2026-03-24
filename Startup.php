@@ -42,14 +42,22 @@
 	//로직 생성
 	$objServLogic = new ServiceLogic($dbConn);
 	//회차정산상태 
-	$bPbAccTime = false; 
+	$bPbEnable = true; 
 	$bPbAcc = false; 
 	$bPbBeforeAcc = false; 
 
+	$bPc5Enable = false; 
 	$bPc5Acc = false; 
 	$bPc5BeforeAcc = false; 
+
+	$bPe5Enable = false; 
+	$bPe5Acc = false; 
+	$bPe5BeforeAcc = false; 
+
+	$bBgbEnable = false; 
 	$bBgbAcc = false; 
 	$bBgbBeforeAcc = false; 
+
 	$bAccStart = false;
 
 	$logHead = "";
@@ -81,7 +89,7 @@
 
 		$nSecSum = ($nMin%10)*60 + $nSec;
 		//파워볼 회차등록
-		if($bPbAccTime && !$bPbAcc && ( ($nSecSum>= 3 && $nSecSum<= 55) || ( $nSecSum>= 303 && $nSecSum<= 355) ) ){
+		if($bPbEnable && !$bPbAcc && ( ($nSecSum>= 3 && $nSecSum<= 55) || ( $nSecSum>= 303 && $nSecSum<= 355) ) ){
 			
 			$bAccStart = true;
 			
@@ -113,7 +121,7 @@
 		} 
 		
 
-		if(!$bPc5Acc && (($nSecSum>= 3 && $nSecSum<= 55) || ($nSecSum>= 303 && $nSecSum<= 355) ) ){
+		if($bPc5Enable && !$bPc5Acc && (($nSecSum>= 3 && $nSecSum<= 55) || ($nSecSum>= 303 && $nSecSum<= 355) ) ){
 			$tContent = "ACCOUNT-pc5-start";
 			writeLog($fLog, $logHead.$tContent);
 			
@@ -140,19 +148,51 @@
 
 				writeLog($fLog, $logHead.$tContent);
 			}
+		} 
+
+		
+		if($bPe5Enable && !$bPe5Acc && (($nSecSum>= 3 && $nSecSum<= 55) || ($nSecSum>= 303 && $nSecSum<= 355) ) ){
+			$tContent = "ACCOUNT-pe5-start";
+			writeLog($fLog, $logHead.$tContent);
+			
+			$bAccStart = true;
+
+			//파워볼 정산
+			$arrPbAccResult = $objServLogic->pbaccount(true, GAME_EOS5_BALL);
+				
+			if($arrPbAccResult['status'] == "success"){
+				$bPe5Acc = true;
+				$tContent = "ACCOUNT-pe5-success";
+			} else {
+				$tContent = "ACCOUNT-pe5-fail";
+			}
+			
+			writeLog($fLog, $logHead.$tContent);
+
+			//이전회차 정산
+			if(!$bPe5BeforeAcc){
+				$tContent = "ACCOUNT-pe5-last";
+				$arrPbAccBefore = $objServLogic->pbaccount(false, GAME_EOS5_BALL);
+				if($arrPbAccBefore['status']=="success")
+					$bPe5BeforeAcc = true;
+
+				writeLog($fLog, $logHead.$tContent);
+			}
 		} else if( $bAccStart  && ( ($nSecSum>= 570 && $nSecSum< 600) || ($nSecSum>= 270 && $nSecSum< 300) ) ) {
 			$bAccStart = false;
 			$bPbAcc = false;
 			$bPbBeforeAcc = false;
 			$bPc5Acc = false;
 			$bPc5BeforeAcc = false;
+			$bPe5Acc = false;
+			$bPe5BeforeAcc = false;
 			$objServLogic->clearSession();	
 			$tContent = "=====Round Start=====";	
 			
 			writeLog($fLog, $logHead.$tContent);
 		}
 
-		if(!$bBgbAcc && $nMin%2 == 0 && ($nSec>= 3 && $nSec<= 55) ){
+		if($bBgbEnable && !$bBgbAcc && $nMin%2 == 0 && ($nSec>= 3 && $nSec<= 55) ){
 			$tContent = "ACCOUNT-bgb-start";
 			writeLog($fLog, $logHead.$tContent);
 			

@@ -11,7 +11,7 @@ include_once('models/Captcha_Model.php');
 
 class ServiceLogic
 {
-	private $mSnoopy ;
+	// private $mSnoopy ;
 
 	private $modelPballRound;	
 	private $modelPcoin5Round;
@@ -26,12 +26,9 @@ class ServiceLogic
 	private $modelCaptcha;
 
 	function __construct($dbConn){
-		$this->mSnoopy = new Snoopy();
+		// $this->mSnoopy = new Snoopy();
 
-		$this->modelPballRound = new PballRound_Model($dbConn, GAME_POWER_BALL);
-		$this->modelPcoin5Round = new PballRound_Model($dbConn, GAME_COIN5_BALL);
-		$this->modelBgballRound = new PballRound_Model($dbConn, GAME_BOGLE_BALL);
-
+		$this->modelPballRound = new PballRound_Model($dbConn);
 		$this->modelPballBet = new PballBet_Model($dbConn);
 		
 		$this->modelMember = new Member_Model($dbConn);
@@ -50,11 +47,7 @@ class ServiceLogic
 		else 
 			$arrRound = getPbLastRoundInfo();	//전전회차
 
-		$arrRoundInfo = null;
-		if($gameId == GAME_POWER_BALL)
-			$arrRoundInfo = $this->modelPballRound->getByDate($arrRound['round_no'], $arrRound['round_date']);
-		else if($gameId == GAME_COIN5_BALL)
-			$arrRoundInfo = $this->modelPcoin5Round->getByDate($arrRound['round_no'], $arrRound['round_date']);
+		$arrRoundInfo = $this->modelPballRound->getByDate($gameId, $arrRound['round_no'], $arrRound['round_date']);
 	
 		if(!is_null($arrRoundInfo) && $arrRoundInfo['round_state']==1){
 			$objRoundInfo = (object)$arrRoundInfo;

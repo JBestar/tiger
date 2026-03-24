@@ -200,6 +200,54 @@ class PballBet_Model {
                     $isWin = true;
                 }
                 break;
+            case 25:      //일반볼 + 파워볼 조합
+                $objBetInfo->bet_result = $objRoundInfo->round_result_3.$objRoundInfo->round_result_1;
+                if($objRoundInfo->round_result_3 == 'P' && $objRoundInfo->round_result_1 == 'P' ){
+                    $isWin = true;
+                }
+                break;
+            case 26:
+                $objBetInfo->bet_result = $objRoundInfo->round_result_3.$objRoundInfo->round_result_1;
+                if($objRoundInfo->round_result_3 == 'P' && $objRoundInfo->round_result_1 == 'B' ){
+                    $isWin = true;
+                }
+                break;
+            case 27:
+                $objBetInfo->bet_result = $objRoundInfo->round_result_3.$objRoundInfo->round_result_1;
+                if($objRoundInfo->round_result_3 == 'B' && $objRoundInfo->round_result_1 == 'P' ){
+                    $isWin = true;
+                }
+                break;
+            case 28:
+                $objBetInfo->bet_result = $objRoundInfo->round_result_3.$objRoundInfo->round_result_1;
+                if($objRoundInfo->round_result_3 == 'B' && $objRoundInfo->round_result_1 == 'B' ){
+                    $isWin = true;
+                }
+                break;
+            case 29:
+                $objBetInfo->bet_result = $objRoundInfo->round_result_4.$objRoundInfo->round_result_2;
+                if($objRoundInfo->round_result_4 == 'P' && $objRoundInfo->round_result_2 == 'P' ){
+                    $isWin = true;
+                }
+                break;
+            case 30:
+                $objBetInfo->bet_result = $objRoundInfo->round_result_4.$objRoundInfo->round_result_2;
+                if($objRoundInfo->round_result_4 == 'P' && $objRoundInfo->round_result_2 == 'B' ){
+                    $isWin = true;
+                }
+                break;
+            case 31:
+                $objBetInfo->bet_result = $objRoundInfo->round_result_4.$objRoundInfo->round_result_2;
+                if($objRoundInfo->round_result_4 == 'B' && $objRoundInfo->round_result_2 == 'P' ){
+                    $isWin = true;
+                }
+                break;
+            case 32:
+                $objBetInfo->bet_result = $objRoundInfo->round_result_4.$objRoundInfo->round_result_2;
+                if($objRoundInfo->round_result_4 == 'B' && $objRoundInfo->round_result_2 == 'B' ){
+                    $isWin = true;
+                }
+                break;
             case 33:
                 $objBetInfo->bet_result = $objRoundInfo->round_result_3.$objRoundInfo->round_result_4.$objRoundInfo->round_result_1;
                 if($objRoundInfo->round_result_3 == 'P' && $objRoundInfo->round_result_4 == 'P' && $objRoundInfo->round_result_1 == 'P' ){

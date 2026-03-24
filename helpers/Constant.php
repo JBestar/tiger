@@ -4,8 +4,8 @@ define("TM_OFFSET", 20, true);
 
 define("GAME_POWER_BALL", 0, true);
 define("GAME_COIN5_BALL", 1, true);
-define('GAME_BOGLE_BALL', 2, true);
-define('GAME_EOS5_BALL', 3, true);
+define("GAME_EOS5_BALL", 2, true);
+define('GAME_BOGLE_BALL', 3, true);
 
 define('ROUND_5MIN', 5);
 define('ROUND_3MIN', 3);
