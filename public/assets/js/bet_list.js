@@ -11,17 +11,7 @@ function showPage(arrInfo) {
             tHtml += "<tr >";
             tHtml += "<td class=\"tdDate\">" + getGameName(arrInfo[idx].bet_game) + "</td>";
             tHtml += "<td class=\"tdDate\" style=\"height:40px;\">";
-            if (arrInfo[idx].bet_game == GAME_COIN5_BALL) {
-                tHtml += arrInfo[idx].bet_round_no;
-                tHtml += "</td><td class=\"tdDate\">";
-                tHtml += getRoundResultHtml(arrInfo[idx].coin_round_result_1, 1);
-                tHtml += getRoundResultHtml(arrInfo[idx].coin_round_result_2, 2);
-                tHtml += getRoundResultHtml(arrInfo[idx].coin_round_result_3, 3);
-                tHtml += getRoundResultHtml(arrInfo[idx].coin_round_result_4, 4);
-                tHtml += getRoundResultHtml(arrInfo[idx].coin_round_result_5, 5);
-                tHtml += "</td>";
-
-            } else if (arrInfo[idx].bet_game == GAME_POWER_BALL) {
+            if (arrInfo[idx].bet_game == GAME_PBG_BALL) {
                 tHtml += arrInfo[idx].bet_round_fid;
                 tHtml += "</td><td class=\"tdDate\">";
                 tHtml += getRoundResultHtml(arrInfo[idx].round_result_1, 1);
@@ -34,13 +24,12 @@ function showPage(arrInfo) {
             } else {
                 tHtml += arrInfo[idx].bet_round_no;
                 tHtml += "</td><td class=\"tdDate\">";
-                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_1, 1);
-                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_2, 2);
-                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_3, 3);
-                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_4, 4);
-                tHtml += getRoundResultHtml(arrInfo[idx].bgb_round_result_5, 5);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_1, 1);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_2, 2);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_3, 3);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_4, 4);
+                tHtml += getRoundResultHtml(arrInfo[idx].round_result_5, 5);
                 tHtml += "</td>";
-
             }
 
             tHtml += "<td class=\"tdDate\" >" + arrInfo[idx].bet_mb_uid + "</td>";

@@ -1,12 +1,16 @@
 <?php
 
-  	function is_login(){ 
+    function is_login($checkCookie = true){ 
       if(!isset($_SESSION['logged_in']))
+        return false;
+      else if($checkCookie && !isset($_COOKIE['logged']))
+        return false;
+      else if($checkCookie && $_COOKIE['logged'] !== 'yes')
         return false;
       else if($_SESSION['logged_in']==TRUE)
         return true;
       else return false;  
-  	}
+    }
 
     function getCaptchaFiles($dir, &$arrInfo)
     {
@@ -234,7 +238,7 @@
       
       //배팅요청정보 검사
       if($arrBetData['round_id'] < 1 ) return 0;
-      if($arrBetData['mode'] < 0 || ($arrBetData['mode'] > 24 && $arrBetData['mode'] < 33) || $arrBetData['mode'] > 50) return 0;
+      if($arrBetData['mode'] < 0 || $arrBetData['mode'] > 50) return 0;
       if($arrBetData['amount'] < 1) return 0;
 
       //금액 조건 검사
@@ -285,7 +289,14 @@
         case 22: $strRatio = $objConfPb->game_ratio_6; $arrBetData['target'] = 'PB'; $iType = 1; break;
         case 23: $strRatio = $objConfPb->game_ratio_7; $arrBetData['target'] = 'BP'; $iType = 1; break;
         case 24: $strRatio = $objConfPb->game_ratio_8; $arrBetData['target'] = 'BB'; $iType = 1; break;
-        
+        case 25: $strRatio = $objConfPb->game_ratio_26; $arrBetData['target'] = 'PP'; $iType = 1; break;
+        case 26: $strRatio = $objConfPb->game_ratio_26; $arrBetData['target'] = 'PB'; $iType = 1; break;
+        case 27: $strRatio = $objConfPb->game_ratio_26; $arrBetData['target'] = 'BP'; $iType = 1; break;
+        case 28: $strRatio = $objConfPb->game_ratio_26; $arrBetData['target'] = 'BB'; $iType = 1; break;
+        case 29: $strRatio = $objConfPb->game_ratio_26; $arrBetData['target'] = 'PP'; $iType = 1; break;
+        case 30: $strRatio = $objConfPb->game_ratio_26; $arrBetData['target'] = 'PB'; $iType = 1; break;
+        case 31: $strRatio = $objConfPb->game_ratio_26; $arrBetData['target'] = 'BP'; $iType = 1; break;
+        case 32: $strRatio = $objConfPb->game_ratio_26; $arrBetData['target'] = 'BB'; $iType = 1; break;
         case 33:
         case 34:
         case 35:
@@ -350,8 +361,13 @@
     
     function calcRoundId($objLastRound, &$arrRoundData) {
       $iResult = 0;   //0:비정상 1:정상
+  $baseRoundId = intval($objLastRound->round_hash);
+  if(isset($objLastRound->round_fid) && intval($objLastRound->round_fid) > 0){
+    // 실회차(round_fid)가 있으면 이를 기준으로 현재 회차 ID를 계산한다.
+    $baseRoundId = intval($objLastRound->round_fid);
+  }
       if($objLastRound->round_date == $arrRoundData['round_date']){
-        $arrRoundData['round_id'] = $objLastRound->round_fid + $arrRoundData['round_no'] - $objLastRound->round_num;
+    $arrRoundData['round_id'] = $baseRoundId + $arrRoundData['round_no'] - $objLastRound->round_num;
         $iResult = 1;
         
       } else if($objLastRound->round_date < $arrRoundData['round_date']){
@@ -361,12 +377,12 @@
         
         $dtDiff = date_diff($date1, $date2);
         $nRoundDiff = $dtDiff->days*288 + $arrRoundData['round_no'] - $objLastRound->round_num;
-        $arrRoundData['round_id'] = $objLastRound->round_fid + $nRoundDiff;
+    $arrRoundData['round_id'] = $baseRoundId + $nRoundDiff;
         //if($nRoundDiff > 0 && $nRoundDiff < 300)
         //  $iResult = 1;
         
       } else {
-        $arrRoundData['round_id'] = $objLastRound->round_fid + 1;
+    $arrRoundData['round_id'] = $baseRoundId + 1;
       }
       return $iResult;
     }
@@ -389,7 +405,7 @@
       foreach($arrFollow as $follow){
         if($follow->fl_mb_fid == $mb_fid){
           switch($game){
-            case GAME_POWER_BALL: 
+            case GAME_PBG_BALL: 
               $rate = $follow->fl_pb_rate;
               break;
             case GAME_BOGLE_BALL: 

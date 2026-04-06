@@ -11,7 +11,7 @@
         <link rel="stylesheet" href="/assets/css/lib/all.css">
 
         <link rel="stylesheet" href="/assets/css/menu.css">
-        <link rel="stylesheet" href="/assets/css/main.css">
+        <link rel="stylesheet" href="/assets/css/main.css?v=1.2">
         <link rel="stylesheet" href="/assets/css/button.css">
         <link rel="stylesheet" href="/assets/css/simplePagination.css">
         <link rel="stylesheet" href="/assets/css/button.new.css">
@@ -21,7 +21,7 @@
 	    <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
         <script src="/assets/js/lib/jquery-ui-1.12.1.min.js"></script>	
         <script src="/assets/js/lib/fontawesome.js"></script>
-        <script src="/assets/js/util.js?v=1"></script>
+        <script src="/assets/js/util.js?v=3.1"></script>
         <script src="/assets/js/window.js"></script>
     </head>
 
@@ -54,7 +54,7 @@
         <style type="text/css">
             .divGamePlace {
                 position: absolute; 
-                width: 125px; 
+                width: 83px; 
                 height: 40px; 
                 line-height: 40px; 
                 text-align: center; 
@@ -72,11 +72,14 @@
         </style>
         <div id="divContent" class="divContent" style="display:;">
             <div style="position: relative; width:100%; height:900px;">
-                <div id="divGamePlacePowerball" class="divGamePlace" onclick="changeGame(2);" style="left: 15px; top: 5px;" >보글볼
+                <div id="divGamePlacePowerball" class="divGamePlace" onclick="changeGame(<?=GAME_PBG_BALL?>);" style="left: 15px; top: 5px;" >PBG
                 </div>
-                 <div id="divGamePlaceCoin5ball" class="divGamePlace" onclick="changeGame(1);" style="left: 148px; top: 5px;" >코인볼
+                <div id="divGamePlaceCoin5ball" class="divGamePlace" onclick="changeGame(<?=GAME_COIN5_BALL?>);" style="left: 105px; top: 5px;" >코인
                 </div>
-                <div class="divGameCount" style="left:280px; top:5px; width:555px"><span id="spanGamePlace" name="bogleball">보글볼</span>&nbsp;&nbsp;<span id="spanGameCount">1 ( 1 )</span> 회차&nbsp;&nbsp;&nbsp;<span id="spanLeftTime">0분 0초 전</span>
+                <div id="divGamePlaceEOS5ball" class="divGamePlace" onclick="changeGame(<?=GAME_EOS5_BALL?>);" style="left: 195px; top: 5px;" >EOS
+                </div>
+
+                <div class="divGameCount" style="left:285px; top:5px; width:550px"><span id="spanGamePlace" name="bogleball">파워볼</span>&nbsp;&nbsp;<span id="spanGameCount">1 ( 1 )</span> 회차&nbsp;&nbsp;&nbsp;<span id="spanLeftTime">0분 0초 전</span>
                 </div>
 
                 <div class="divGameCount" style="left:840px; top:5px; width:360px">
@@ -203,8 +206,8 @@
                             <tbody>
                                 <tr>
                                     <td style="width:20%;text-align:center;">합계</td>
-                                    <td id="tdCurrentBetCount" style="width:40%;text-align:center;"><font color="red">0</font>&nbsp;건</td>
-                                    <td id="tdCurrentBetMoney" style="width:40%;text-align:center;"><font color="red">0</font>&nbsp;원</td>
+                                    <td id="tdCurrentBetCount" style="width:40%;text-align:center;"><span color="red">0</span>&nbsp;건</td>
+                                    <td id="tdCurrentBetMoney" style="width:40%;text-align:center;"><span color="red">0</span>&nbsp;원</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -226,9 +229,9 @@
                             <tbody>
                                 <tr>
                                     <td style="width:10%;text-align:center;">합계</td>
-                                    <td id="tdLastBetCount" style="width:30%;text-align:center;"><font color="red">0</font>&nbsp;건</td>
-                                    <td id="tdLastBetMoney" style="width:30%;text-align:center;"><font color="red">0</font>&nbsp;원</td>
-                                    <td id="tdLastWinMoney" style="width:30%;text-align:center;"><font color="red">0</font>&nbsp;원</td>
+                                    <td id="tdLastBetCount" style="width:30%;text-align:center;"><span color="red">0</span>&nbsp;건</td>
+                                    <td id="tdLastBetMoney" style="width:30%;text-align:center;"><span color="red">0</span>&nbsp;원</td>
+                                    <td id="tdLastWinMoney" style="width:30%;text-align:center;"><span color="red">0</span>&nbsp;원</td>
                                 </tr>
                             </tbody>
                         </table>

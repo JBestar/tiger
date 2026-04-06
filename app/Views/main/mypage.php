@@ -32,7 +32,7 @@
         <input type="hidden" id="inputBankNum" style="position:absolute; left:230px; top:197px; width:160px;">
         <input type="hidden" id="inputBankOwner" style="position:absolute; left:400px; top:197px; width:120px;">
 
-        <div class="btn btn-primary" style="position:absolute; left:calc(50% - 50px); top:230px; width:100px; height:30px; line-height:30px;" onclick="reqInfoChange();">정보수정</div>
+        <div class="btn btn-primary" style="position:absolute; left:calc(50% - 50px); top:230px; width:100px; height:30px; line-height:20px;" onclick="reqInfoChange();">정보수정</div>
 
     </div>
     <div style="position:relative; height:20px;"></div>

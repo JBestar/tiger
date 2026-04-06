@@ -175,8 +175,7 @@ class Member_Model extends Model {
     public function login($uid, $pwd){
         
         try { 
-            $where = "mb_uid = '".$uid."' AND mb_pwd = '".$pwd."' ";
-
+            $where = " mb_uid = ".$this->mDb->escape($uid)." AND mb_pwd = ".$this->mDb->escape($pwd)." ";
             $this->mBuilder ->select($this->mTbColumn)
                             ->where($where)
                             ->getCompiledSelect(false);
@@ -194,7 +193,7 @@ class Member_Model extends Model {
     public function login_bank($uid, $pwd){
         
         try { 
-            $where = "mb_uid = '".$uid."' AND mb_bank_pwd = '".$pwd."' ";
+            $where = " mb_uid = ".$this->mDb->escape($uid)." AND mb_bank_pwd = ".$this->mDb->escape($pwd)." ";
 
             $this->mBuilder ->select($this->mTbColumn)
                             ->where($where)

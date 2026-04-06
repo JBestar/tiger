@@ -4,7 +4,6 @@ var mRound = new Object;
 var mRoundError = 0;
 var mRoundState = 0;
 var mClientTime = 0;
-var mGmCoin = 0;
 
 var mBetType;
 var mBetMoney;
@@ -82,23 +81,28 @@ function changeGame(iGame) {
 function selectGame(iGame) {
 
     if (iGame == GAME_COIN5_BALL) {
-        if(mGmCoin == 0 ){
-            alert("준비중입니다");
-            return;
-        }
         $("#divGamePlacePowerball").removeClass("divSelGame");
+        $("#divGamePlaceEOS5ball").removeClass("divSelGame");
         $("#divGamePlaceCoin5ball").addClass("divSelGame");
 
         $("#spanGamePlace").attr("name", "coin_5");
 
-    } else if (iGame == GAME_POWER_BALL){
+    } else if(iGame == GAME_PBG_BALL){
         $("#divGamePlaceCoin5ball").removeClass("divSelGame");
+        $("#divGamePlaceEOS5ball").removeClass("divSelGame");
         $("#divGamePlacePowerball").addClass("divSelGame");
 
         $("#spanGamePlace").attr("name", "powerball");
+    } else if(iGame == GAME_EOS5_BALL){
+        $("#divGamePlaceCoin5ball").removeClass("divSelGame");
+        $("#divGamePlacePowerball").removeClass("divSelGame");
+        $("#divGamePlaceEOS5ball").addClass("divSelGame");
+
+        $("#spanGamePlace").attr("name", "eos_5");
     } else {
         $("#divGamePlaceCoin5ball").removeClass("divSelGame");
-        $("#divGamePlacePowerball").addClass("divSelGame");
+        $("#divGamePlacePowerball").removeClass("divSelGame");
+        $("#divGamePlaceEOS5ball").addClass("divSelGame");
 
         $("#spanGamePlace").attr("name", "bogleball");
     }
@@ -112,9 +116,11 @@ function selectGame(iGame) {
 function getGameId() {
     let strGame = $("#spanGamePlace").attr("name");
     if (strGame == "powerball") {
-        return GAME_POWER_BALL;
+        return GAME_PBG_BALL;
     } else if (strGame == "coin_5") {
         return GAME_COIN5_BALL;
+    } else if (strGame == "eos_5") {
+        return GAME_EOS5_BALL;
     } else if (strGame == "bogleball") {
         return GAME_BOGLE_BALL;
     } else return -1;
@@ -198,12 +204,12 @@ function showCurrentRound(objRound) {
 
         mRoundError = 0;
 
-        if (mRound.game == GAME_COIN5_BALL) {
+        if (mRound.game == GAME_COIN5_BALL || mRound.game == GAME_EOS5_BALL) {
             mSpanRoundId.innerHTML = mRound.round_no;
 
             mSpanCurRoundId.innerHTML = mRound.round_no;
             mSpanLastRoundId.innerHTML = parseInt(mRound.round_no) == 1 ? 288 : mRound.round_no - 1;
-        } else if (mRound.game == GAME_POWER_BALL) {
+        } else if (mRound.game == GAME_PBG_BALL) {
             mSpanRoundId.innerHTML = mRound.round_id + " ( " + mRound.round_no + " )";
 
             mSpanCurRoundId.innerHTML = mRound.round_id;
@@ -314,7 +320,6 @@ function reqDefaultGame() {
         success: function(jResult) {
             // console.log(jResult);
             if (jResult.status == "success") {
-                mGmCoin = jResult.coin;
                 selectGame(jResult.data);
             } else if (jResult.status == "logout") {
                 location.reload();
@@ -581,7 +586,7 @@ function reqCurrentRound() {
 
 function reqBetResult(bLast) {
     var roundId = 0;
-    if (mRound.game == GAME_COIN5_BALL || mRound.game == GAME_BOGLE_BALL) {
+    if (mRound.game == GAME_COIN5_BALL || mRound.game == GAME_BOGLE_BALL || mRound.game == GAME_EOS5_BALL) {
         roundId = bLast ? mRound.round_no - 1 : mRound.round_no;
     } else {
         roundId = bLast ? mRound.round_id - 1 : mRound.round_id;

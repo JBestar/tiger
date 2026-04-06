@@ -2,9 +2,10 @@
         <div class="divTitle">판매내역</div>
         <div class="divSearch">
             게임종류 : <select id="selectGameType" style="padding:2px 15px; min-height:24px;" name="selectGameType" onchange="reqSearch();">
-				<option value="-1" selected>전체</option>
-                <option value="2">보글볼</option>            
-                <option value="1">코인볼</option>            
+				<!-- <option value="-1" selected>전체</option> -->
+                <option value="<?=GAME_PBG_BALL?>">파워볼</option>            
+                <!-- <option value="<?=GAME_COIN5_BALL?>">코인</option>             -->
+                <!-- <option value="<?=GAME_EOS5_BALL?>">EOS</option>             -->
 			</select>
             <input type="date" id="inputDateS" name="inputDateS" value="<?php echo date('Y-m-d'); ?>" class="inputDate hasDatepicker">&nbsp;~&nbsp;
             <input type="date" id="inputDateE" name="inputDateE" value="<?php echo date('Y-m-d'); ?>" class="inputDate hasDatepicker">
@@ -28,28 +29,14 @@
                     </tr>
                 </thead>
                 <tbody id="tbodyList">
-                    <!--
-                    <tr>
-                        <td class="tdDate" style="height: 40px;">1126349</td>
-                        <td class="tdDate">
-                            <span class="spanBlue">파워볼 홀</span>&nbsp;<span class="spanUnOverBlue">파워볼 언더</span>&nbsp;<span class="spanRed">짝</span>&nbsp;<span class="spanUnOverRed">오버</span>&nbsp;<span class="spanGreen">대</span>&nbsp;&nbsp;
-                        </td>
-                        <td class="tdDate">여수5</td>
-                        <td class="tdDate">파워 1</td>
-                        <td class="tdMoney">50,000</td>
-                        <td class="tdMoney">50,000</td>
-                        <td class="tdDate"><span class="spanGreen">적특</span></td>
-                        <td class="tdDate">2021-10-20 10:21:58.490</td>
-                    </tr>
-                    -->
                 </tbody>
             </table>
         </div>
         <div class="divPaging">
-            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+            <table width="100%" cellspacing="0" cellpadding="0">
                 <tbody>
                     <tr>
-                        <td id="tdPageNation" align="center" height="50" style="display:none;">
+                        <td id="tdPageNation" height="50" style="display:none;">
                             <a class="light-theme" id="aPagePrev" href="javascript:prevPage();"><span class="light-theme"><<</span></a>
                             <span id="spanPaginationNum">
                              
@@ -62,7 +49,7 @@
         </div>
 
         <?php if($_ENV['CI_ENVIRONMENT'] == ENV_PRODUCTION) :?>
-            <script src="/assets/js/bet_list.js?v=1"></script>
+            <script src="/assets/js/bet_list.js?v=2"></script>
         <?php else :?>
             <script src="/assets/js/bet_list.js?v=<?=time();?>"></script>
         <?php endif ?>

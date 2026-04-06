@@ -15,6 +15,9 @@
 
 * {
     font-family: 'BareunDotum', sans-serif;
+    margin:0px;
+    padding:0px;
+    /*box-sizing: border-box;*/
 }
 
 body {
@@ -188,7 +191,7 @@ a:active {
     /*top:130px;*/
     width: 1200px;
     border: 0px;
-    overflow: auto;
+    /* overflow: auto; */
     /*background-color: #c1c1c1;*/
 }
 

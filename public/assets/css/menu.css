@@ -70,7 +70,7 @@
   z-index: 5;
 }
 #cssmenu ul li a {
-  padding: 24px 30px 20px 30px;
+  padding: 24px 20px 20px 20px;
   margin-bottom: 4px;
   border-top-left-radius: 3px;
   border-top-right-radius: 3px;
@@ -78,8 +78,17 @@
   font-size: 15px;
   text-decoration: none;
 }
-#cssmenu ul li:hover,
-#cssmenu ul li.active {
+/* #cssmenu ul li p {
+  padding: 24px 20px 20px 20px;
+  margin-bottom: 4px;
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+  color: #eeeeee;
+  font-size: 15px;
+  text-decoration: none;
+} */
+#cssmenu ul li a:hover,
+#cssmenu ul li a.active {
   background: #0f71ba;
   background: -moz-linear-gradient(top, #3fa4f0 0%, #0f71ba 100%);
   background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #3fa4f0), color-stop(100%, #0f71ba));

@@ -124,15 +124,15 @@ defined('ROUND_3MIN')    	   || define('ROUND_3MIN', 3);
 defined('ROUND_2MIN')    	   || define('ROUND_2MIN', 2);
 
 //Game Type
-defined('GAME_POWER_BALL')       || define('GAME_POWER_BALL', 0);   
+defined('GAME_PBG_BALL')       || define('GAME_PBG_BALL', 0);   
 defined('GAME_COIN5_BALL')       || define('GAME_COIN5_BALL', 1);
-defined('GAME_BOGLE_BALL')       || define('GAME_BOGLE_BALL', 2);
-defined('GAME_EOS5_BALL')        || define('GAME_EOS5_BALL', 3);
+defined('GAME_EOS5_BALL')        || define('GAME_EOS5_BALL', 2);
+defined('GAME_BOGLE_BALL')       || define('GAME_BOGLE_BALL', 3);
+defined('GAME_EVOL_BALL')        || define('GAME_EVOL_BALL', 4);
 
 //Site Config
 defined('CONF_SITENAME')       || define('CONF_SITENAME', 1);
 defined('CONF_MAINTAIN')       || define('CONF_MAINTAIN', 10);
-defined('CONF_GM_COIN')        || define('CONF_GM_COIN', 14);
 
 //Money History
 defined('MONEYCHANGE_CHARGE')    || define('MONEYCHANGE_CHARGE', 1);   

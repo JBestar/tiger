@@ -194,9 +194,10 @@ class PbBet_Model extends Model {
         }
         if(strlen($arrRqData['round_id']) > 0){
 
-            if(intval($arrRqData['game']) == GAME_COIN5_BALL || intval($arrRqData['game']) == GAME_BOGLE_BALL){
+            if(intval($arrRqData['game']) == GAME_COIN5_BALL || intval($arrRqData['game']) == GAME_BOGLE_BALL
+                || intval($arrRqData['game']) == GAME_EOS5_BALL){
                 $where .= " AND bet_round_no = '".$arrRqData['round_id']."' ";
-            } else if(intval($arrRqData['game']) == GAME_POWER_BALL){
+            } else if(intval($arrRqData['game']) == GAME_PBG_BALL){
                 $where .= " AND bet_round_fid = '".$arrRqData['round_id']."' ";
             } else if(intval($arrRqData['round_id']) <= 720 ){
                 $where .= " AND bet_round_no = '".$arrRqData['round_id']."' ";
@@ -233,9 +234,10 @@ class PbBet_Model extends Model {
             $where .= " AND bet_time <= '".$arrRqData['end']." 23:59:59' ";    
         }
         if(strlen($arrRqData['round_id']) > 0){
-            if(intval($arrRqData['game']) == GAME_COIN5_BALL || intval($arrRqData['game']) == GAME_BOGLE_BALL){
+            if(intval($arrRqData['game']) == GAME_COIN5_BALL || intval($arrRqData['game']) == GAME_BOGLE_BALL
+                || intval($arrRqData['game']) == GAME_EOS5_BALL ){
                 $where .= " AND bet_round_no = '".$arrRqData['round_id']."' ";
-            } else if(intval($arrRqData['game']) == GAME_POWER_BALL){
+            } else if(intval($arrRqData['game']) == GAME_PBG_BALL){
                 $where .= " AND bet_round_fid = '".$arrRqData['round_id']."' ";
             } else if(intval($arrRqData['round_id']) <= 720 ){
                 $where .= " AND bet_round_no = '".$arrRqData['round_id']."' ";
@@ -257,56 +259,15 @@ class PbBet_Model extends Model {
             array_push($this->getFields, 'round_result_4');
             array_push($this->getFields, 'round_result_5');
             array_push($this->getFields, 'round_power');
-
-            array_push($this->getFields, 'coin_round_fid');
-            array_push($this->getFields, 'coin_round_date');
-            array_push($this->getFields, 'coin_round_num');
-            array_push($this->getFields, 'coin_round_result_1');
-            array_push($this->getFields, 'coin_round_result_2');
-            array_push($this->getFields, 'coin_round_result_3');
-            array_push($this->getFields, 'coin_round_result_4');
-            array_push($this->getFields, 'coin_round_result_5');
-            array_push($this->getFields, 'coin_round_power');
-            array_push($this->getFields, 'coin_round_hash');
-
-            array_push($this->getFields, 'bgb_round_fid');
-            array_push($this->getFields, 'bgb_round_date');
-            array_push($this->getFields, 'bgb_round_num');
-            array_push($this->getFields, 'bgb_round_result_1');
-            array_push($this->getFields, 'bgb_round_result_2');
-            array_push($this->getFields, 'bgb_round_result_3');
-            array_push($this->getFields, 'bgb_round_result_4');
-            array_push($this->getFields, 'bgb_round_result_5');
-            array_push($this->getFields, 'bgb_round_power');
         }
         $strSelect = implode(",", $this->getFields);
 
-        $joinTbName1 = 'round_powerball';
-        $joinOn1 = $this->table.'.bet_game = '.GAME_POWER_BALL.' AND '. $joinTbName1.'.round_fid = '.$this->table.'.bet_round_fid';        
-        
-        $joinTbName2 = 'round_coin5';
-        $joinTbName2_R = 'round_coin5_r';
-        $joinTb2 = " ( SELECT round_fid AS coin_round_fid, round_date AS coin_round_date, round_num AS coin_round_num, round_result_1 AS coin_round_result_1, ";
-        $joinTb2.= " round_result_2 AS coin_round_result_2, round_result_3 AS coin_round_result_3, round_result_4 AS coin_round_result_4, ";
-        $joinTb2.= " round_result_5 AS coin_round_result_5, round_power AS coin_round_power, round_normal AS coin_round_normal, ";
-        $joinTb2.= " round_hash AS coin_round_hash FROM ".$joinTbName2." ) AS ".$joinTbName2_R;
-            
-        $joinOn2 = $this->table.'.bet_game = '.GAME_COIN5_BALL.' AND '. $joinTbName2_R.'.coin_round_date = '.$this->table.'.bet_round_date ';
-        $joinOn2.= " AND ". $joinTbName2_R.'.coin_round_num = '.$this->table.'.bet_round_no';
-            
-        $joinTbName3 = 'round_bgb';
-        $joinTbName3_R = 'round_bgb_r';
-        $joinTb3 = " ( SELECT round_fid AS bgb_round_fid, round_date AS bgb_round_date, round_num AS bgb_round_num, round_result_1 AS bgb_round_result_1, ";
-        $joinTb3.= " round_result_2 AS bgb_round_result_2, round_result_3 AS bgb_round_result_3, round_result_4 AS bgb_round_result_4, ";
-        $joinTb3.= " round_result_5 AS bgb_round_result_5, round_power AS bgb_round_power, round_normal AS bgb_round_normal ";
-        $joinTb3.= " FROM ".$joinTbName3." ) AS ".$joinTbName3_R;
-            
-        $joinOn3 = $this->table.'.bet_game = '.GAME_BOGLE_BALL.' AND '. $joinTbName3_R.'.bgb_round_date = '.$this->table.'.bet_round_date ';
-        $joinOn3.= " AND ". $joinTbName3_R.'.bgb_round_num = '.$this->table.'.bet_round_no';
-        
-        $strSql = "SELECT ".$strSelect." FROM ".$this->table." LEFT JOIN ".$joinTbName1." ON ".$joinOn1;
-        $strSql.= " LEFT JOIN ".$joinTb2." ON ".$joinOn2;
-        $strSql.= " LEFT JOIN ".$joinTb3." ON ".$joinOn3;
+        $joinTb = 'round_pball';
+        $joinOn1 = $this->table.'.bet_game='.$joinTb.'.round_game AND ';
+        $joinOn1.= $joinTb.'.round_date = '.$this->table.'.bet_round_date AND ';        
+        $joinOn1.= $joinTb.'.round_num = '.$this->table.'.bet_round_no ';        
+
+        $strSql = "SELECT ".$strSelect." FROM ".$this->table." LEFT JOIN ".$joinTb." ON ".$joinOn1;
         $strSql.= " WHERE ".$where." ORDER BY bet_fid DESC";
         $nStartRow = ($page-1) * $cntPer ;
         $strSql.=" LIMIT ".$nStartRow.", ".$cntPer;

@@ -28,12 +28,12 @@ class Api extends BaseController
 		$captcha = $arrRqData['captcha'];
 		$img = $arrRqData['img'];
 
-        $loghist_model = new LogHist_Model();
-		$captcha_model = new Captcha_Model();
+        $modelLogHist = new LogHist_Model();
+		$modelCaptcha = new Captcha_Model();
 
-        $objMember = $this->member_model->login($uid, $pwd);
+        $objMember = $this->modelMember->login($uid, $pwd);
 
-		$captchaRes = $captcha_model->verify($img, $captcha);
+		$captchaRes = $modelCaptcha->verify($img, $captcha);
 
 		if( $captchaRes != RESULT_OK){
 			$arrResult['code'] = $captchaRes;			//캡쳐오류
@@ -48,41 +48,35 @@ class Api extends BaseController
 		} else if($objMember->mb_level != LEVEL_EMPLOYEE){	//매장 오류 
 			$arrResult['code'] = RESULT_FAIL;
 			$arrResult['status'] = STATUS_FAIL;
-		} else if( !$this->member_model->permittedMember($objMember) ){	//차단
+		} else if( !$this->modelMember->permittedMember($objMember) ){	//차단
 			$arrResult['code'] = RESULT_STOP;
 			$arrResult['status'] = STATUS_FAIL;
-		} else if($this->confsite_model->IsMaintain() || $this->member_model->restMember($objMember)){
+		} else if($this->modelConfSite->IsMaintain() || $this->modelMember->restMember($objMember)){
 			$arrResult['code'] = RESULT_MAINTAIN;
 			$arrResult['status'] = STATUS_FAIL;
 		}
 		else {
-			$this->sess_model->deleteLast();
+			$this->modelSess->deleteLast();
 
 			$objMember->mb_ip_last = $this->request->getIPAddress();
 
-			$objSess = $this->sess_model->getByUid($objMember->mb_uid);
+			$objSess = $this->modelSess->getByUid($objMember->mb_uid);
 			
-			$bDupLogin = false;
-			if(is_null($objSess)){
-				$bDupLogin = false;
-			} else if(strcmp($objSess->sess_ip, $objMember->mb_ip_last) != 0) {
-				$bDupLogin = true;
-			} else {
-				$this->sess_model->deleteByUid($objMember->mb_uid);
-			}
+			// 동일 IP 여부와 관계없이 기존 세션이 남아있으면 중복 로그인으로 차단한다.
+			$bDupLogin = !is_null($objSess);
 			
 			if($bDupLogin){
 				$arrResult['code'] = RESULT_EXIST_ID;
 				$arrResult['status'] = STATUS_FAIL;    
 			} else {
 				///Update Last Time                                    
-				$this->member_model->updateLast($objMember);
+				$this->modelMember->updateLast($objMember);
 				$sessData = array('uid'=>$objMember->mb_uid, 'logged_in'=>TRUE);
 				$this->session->set($sessData);
 
 				$sess_id = $this->session->session_id;
-				$this->sess_model->login($objMember, $sess_id);
-				$loghist_model->addLog($objMember);	
+				$this->modelSess->login($objMember, $sess_id);
+				$modelLogHist->addLog($objMember);	
 
 				$arrResult['code'] = RESULT_OK;
 				$arrResult['status'] = STATUS_SUCCESS;
@@ -96,7 +90,7 @@ class Api extends BaseController
 
 	public function logout(){
 		
-		$this->sess_model->deleteByUid($this->session->uid);
+		$this->modelSess->deleteByUid($this->session->uid);
 		$this->session->destroy();
 	}
 
@@ -110,25 +104,25 @@ class Api extends BaseController
 		else {
 
             $uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
-			$this->sess_model->deleteLast();
+            $objMember = $this->modelMember->getByUid($uid);
+			$this->modelSess->deleteLast();
 
             $bPermit = true;
 			if(is_null($objMember))
 				$bPermit = false;
-			else if($this->confsite_model->IsMaintain() || $this->member_model->restMember($objMember) )
+			else if($this->modelConfSite->IsMaintain() || $this->modelMember->restMember($objMember) )
 				$bPermit = false;
-			else if( !$this->member_model->permittedMember($objMember) )
+			else if( !$this->modelMember->permittedMember($objMember) )
 				$bPermit = false;
-			else if( is_null($this->sess_model->getByUid($uid)) )
+			else if( is_null($this->modelSess->getByUid($uid)) )
 				$bPermit = false;
 
 			if(!$bPermit){
-				$this->sess_model->deleteByUid($uid);
+				$this->modelSess->deleteByUid($uid);
 				$this->session->destroy();
                 $result->status = STATUS_LOGOUT;                
 			} else{
-				$this->sess_model->updateLast($uid);
+				$this->modelSess->updateLast($uid);
 
 				$objUser = new \StdClass;
 				$objUser->mb_fid = $objMember->mb_fid;
@@ -153,14 +147,9 @@ class Api extends BaseController
             $arrResult['status'] = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
+            $objMember = $this->modelMember->getByUid($uid);
+			$objMember->mb_game = GAME_PBG_BALL;
 
-			$objCoinConf = $this->confsite_model->getConf(CONF_GM_COIN);
-			if(!is_null($objCoinConf) && $objCoinConf->conf_active == PERMIT_CANCEL){
-				$objMember->mb_game = GAME_BOGLE_BALL;
-			}
-
-			$arrResult['coin'] = $objCoinConf->conf_active;
 			$arrResult['data'] = $objMember->mb_game;
 			$arrResult['status'] = STATUS_SUCCESS;
         }
@@ -177,7 +166,7 @@ class Api extends BaseController
 			$game_id = intval($this->request->getVar('game_id'));
 
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->updateGame($uid, $game_id);
+            $objMember = $this->modelMember->updateGame($uid, $game_id);
 			
 			
 			$arrResult['status'] = STATUS_SUCCESS;
@@ -197,35 +186,28 @@ class Api extends BaseController
         } else {
 			$gameId = intval($arrRqData['game']);
 
-            $confgame_model = new ConfGame_Model();
-			$pbround_model = new PbRound_Model();
-			$pbround_model->setType($gameId);
+            $modelConfGame = new ConfGame_Model();
+			$modelPbRound = new PbRound_Model();
+			$modelPbRound->setType($gameId);
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
+            // $objMember = $this->modelMember->getByUid($uid);
+			$objConfPb = $modelConfGame->getById($gameId);
 
-			$objConfPb = $confgame_model->getById($gameId);
-
-			if($gameId == GAME_POWER_BALL){
+			if($gameId == GAME_PBG_BALL){
 				$arrRoundData = getPbRoundTimes($objConfPb);
 				$arrRoundData['game'] = $gameId;
-				$arrRound = $pbround_model->gets(1);
+				$arrRound = $modelPbRound->gets(1);
 				if(count($arrRound) > 0){	
 					calcRoundId($arrRound[0], $arrRoundData);
 				} else $arrRoundData['round_id'] = 10001;		
-			} else if($gameId == GAME_COIN5_BALL){
+			} else if($gameId == GAME_COIN5_BALL || $gameId == GAME_EOS5_BALL){
 				$arrRoundData = getPbRoundTimes($objConfPb);
 				$arrRoundData['game'] = $gameId;
-				$arrRound = $pbround_model->gets(1);
-				if(count($arrRound) > 0){	
-					$arrRoundData['round_id'] = $arrRound[0]->round_fid + 1;
-				} else $arrRoundData['round_id'] = 10001;	
+				$arrRoundData['round_id'] = 10001;	
 			} else if($gameId == GAME_BOGLE_BALL){
 				$arrRoundData = getBbRoundTimes($objConfPb);
 				$arrRoundData['game'] = $gameId;
-				$arrRound = $pbround_model->gets(1);
-				if(count($arrRound) > 0){	
-					$arrRoundData['round_id'] = $arrRound[0]->round_fid + 1;
-				} else $arrRoundData['round_id'] = 10001;	
+				$arrRoundData['round_id'] = 10001;		
 			}
 
 			$arrResult['data'] = $arrRoundData;
@@ -245,55 +227,52 @@ class Api extends BaseController
             $arrResult['status'] = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
+            $objMember = $this->modelMember->getByUid($uid);
 			$objMember->emp_state_active = 1;
 
-			if(!$this->member_model->permittedMember($objMember)){
+			if(!$this->modelMember->permittedMember($objMember)){
 				$objMember->emp_state_active = 0;
 			}
 			
 			//서버 점검상태 확인
-			if($this->confsite_model->IsMaintain()) {
+			if($this->modelConfSite->IsMaintain()) {
 				$objMember->emp_state_active = 0;
 			}
 
 			$gameId = intval($arrBetData['game']);
 
-			$confgame_model = new ConfGame_Model();
-			$pbround_model = new PbRound_Model();
-			$pbround_model->setType($gameId);
+			$modelConfGame = new ConfGame_Model();
+			$modelPbRound = new PbRound_Model();
+			$modelPbRound->setType($gameId);
 			$moneyhist_model = new MoneyHist_Model();
 			$pbbet_model = new PbBet_Model();
 
 			$iRoundState = 0;
 
-			if($gameId == GAME_POWER_BALL){
+			if($gameId == GAME_PBG_BALL){
 				$arrRoundData = getPbRoundInfo();					//계산된 회차결과
-				$arrRoundInfo = $pbround_model->gets(1);		//등록된 회차
+				$arrRoundInfo = $modelPbRound->gets(1);		//등록된 회차
 				if(count($arrRoundInfo)>0 && $arrRoundData['round_no'] == $arrBetData['round_no']){
 				
 					$iRoundState = calcRoundId($arrRoundInfo[0], $arrRoundData);				
 				}
-			} else if($gameId == GAME_COIN5_BALL){
+			} else if($gameId == GAME_COIN5_BALL || $gameId == GAME_EOS5_BALL){
 				$arrRoundData = getPbRoundInfo();					//계산된 회차결과
-				$arrRoundInfo = $pbround_model->gets(1);		//등록된 회차
+				// $arrRoundInfo = $modelPbRound->gets(1);		//등록된 회차
 
-				$objCoinConf = $this->confsite_model->getConf(CONF_GM_COIN);
-				if($objCoinConf->conf_active == 0){
-					$iRoundState = 0;
-				} else if(count($arrRoundInfo)>0 && $arrRoundData['round_no'] == $arrBetData['round_no']){
+				if($arrRoundData['round_no'] == $arrBetData['round_no']){
 					
-					$arrRoundData['round_id'] = $arrRoundInfo[0]->round_fid + 1;
+					$arrRoundData['round_id'] = 0;
 					$iRoundState = 1;
 					
 				} else $arrRoundData['round_id'] = 1;
 			} else if($gameId == GAME_BOGLE_BALL){
 				$arrRoundData = getBRoundInfo(ROUND_2MIN);					//계산된 회차결과
-				$arrRoundInfo = $pbround_model->gets(1);		//등록된 회차
+				// $arrRoundInfo = $modelPbRound->gets(1);		//등록된 회차
 				
-				if(count($arrRoundInfo)>0 && $arrRoundData['round_no'] == $arrBetData['round_no']){
+				if($arrRoundData['round_no'] == $arrBetData['round_no']){
 					
-					$arrRoundData['round_id'] = $arrRoundInfo[0]->round_fid + 1;
+					$arrRoundData['round_id'] = 0;
 					$iRoundState = 1;
 					
 				} else $arrRoundData['round_id'] = 1;
@@ -306,7 +285,7 @@ class Api extends BaseController
 				$arrBetData['round_no'] = $arrRoundData['round_no'] ;
 				$arrBetData['round_date'] = $arrRoundData['round_date'] ;
 				
-				$objConfig = $confgame_model->getById($gameId);
+				$objConfig = $modelConfGame->getById($gameId);
 				$iResult = isEnablePbBet($arrBetData, $objMember, $objConfig, $arrRoundData);
 
 				if($iResult == 1){
@@ -315,11 +294,11 @@ class Api extends BaseController
 				}
 
 				if($iResult == 1){
-					$arrEmpRatio = $this->member_model->getEmployeePbRatio($objMember, $arrBetData['amount']);
+					$arrEmpRatio = $this->modelMember->getEmployeePbRatio($objMember, $arrBetData['amount']);
 					
 					// $moneyhist_model->registerPointBetOrCancel($objMember, $arrEmpRatio[1][2], true);
-					// if($this->member_model->updateAssets($objMember, 0-$arrBetData['amount'], $arrEmpRatio[1][2]))
-					if($this->member_model->updateAssets($objMember, 0-$arrBetData['amount'])){
+					// if($this->modelMember->updateAssets($objMember, 0-$arrBetData['amount'], $arrEmpRatio[1][2]))
+					if($this->modelMember->updateAssets($objMember, 0-$arrBetData['amount'])){
 						//배팅에 성공하면 거래내역에 반영, 유저머니 변경
 						$moneyhist_model->registerMoneyBet($objMember, $arrBetData);
 						$iBetFid = $pbbet_model->registerBet($arrBetData, $objMember, $arrEmpRatio);
@@ -334,10 +313,10 @@ class Api extends BaseController
 
 				// for($i=0; $i<1; $i++){
 				// 	if($arrEmpRatio[$i][0] > 0 && $arrEmpRatio[$i][2] > 0 ){
-				// 		$objEmp = $this->member_model->getByFid($arrEmpRatio[$i][0]);
+				// 		$objEmp = $this->modelMember->getByFid($arrEmpRatio[$i][0]);
 				// 		if(!is_null($objEmp)){
 				// 			$moneyhist_model->registerPointBetOrCancel($objEmp, $arrEmpRatio[$i][2], true);
-				// 			$this->member_model->updateAssets($objEmp, 0, $arrEmpRatio[$i][2]);
+				// 			$this->modelMember->updateAssets($objEmp, 0, $arrEmpRatio[$i][2]);
 				// 		} 
 						
 						
@@ -370,14 +349,14 @@ class Api extends BaseController
 			
 			$pbbet_model = new PbBet_Model();
 			$moneyhist_model = new MoneyHist_Model();
-			$confgame_model = new ConfGame_Model();
+			$modelConfGame = new ConfGame_Model();
 
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
+            $objMember = $this->modelMember->getByUid($uid);
 			$objBet = $pbbet_model->getByFid($arrRqData['bet_id']);
 
 			if(!is_null($objBet)){
-				$objConfPb = $confgame_model->getById($objBet->bet_game);
+				$objConfPb = $modelConfGame->getById($objBet->bet_game);
 
 				if($objBet->bet_game == GAME_BOGLE_BALL){
 					$arrRoundData = getBbRoundTimes($objConfPb);
@@ -399,15 +378,15 @@ class Api extends BaseController
 			else {
 
 				//총판포인트 취소
-				// $objEmp = $this->member_model->getByFid($objMember->mb_emp_fid);
+				// $objEmp = $this->modelMember->getByFid($objMember->mb_emp_fid);
 				// if(!is_null($objEmp)){
 				// 	$moneyhist_model->registerPointBetOrCancel($objEmp, $objBet->bet_agen_amount, false);
-				// 	$this->member_model->updateAssets($objEmp, 0, 0-$objBet->bet_agen_amount);
+				// 	$this->modelMember->updateAssets($objEmp, 0, 0-$objBet->bet_agen_amount);
 				// } 
 
 				// $moneyhist_model->registerPointBetOrCancel($objMember, $objBet->bet_empl_amount, false);
 				
-				if($this->member_model->updateAssets($objMember, $objBet->bet_money)){
+				if($this->modelMember->updateAssets($objMember, $objBet->bet_money)){
 					//매장 머니 취소
 					$moneyhist_model->registerMoneyCancel($objMember, $objBet->bet_money);
 					$pbbet_model->cancelBet($objBet);
@@ -470,9 +449,9 @@ class Api extends BaseController
             $pbbet_model = new PbBet_Model();
 			$arrBet = null;
 
-			if($nGameId == GAME_POWER_BALL){
+			if($nGameId == GAME_PBG_BALL){
 				$arrBet = $pbbet_model->getByRoundId($nRoundId, $nGameId, $uid);
-			} else if($nGameId == GAME_COIN5_BALL){
+			} else if($nGameId == GAME_COIN5_BALL || $nGameId == GAME_EOS5_BALL){
 				
 				$strDate = date( 'Y-m-d', time() );
 				if($nRoundId < 1){
@@ -561,10 +540,10 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 			$gameId = intval($arrReqData['game']);
-			$pbround_model = new PbRound_Model();
-			$pbround_model->setType($gameId);
+			$modelPbRound = new PbRound_Model();
+			$modelPbRound->setType($gameId);
 
-			$count = $pbround_model->searchCount($arrReqData);	
+			$count = $modelPbRound->searchCount($arrReqData);	
 			
 			$result->data = $count;
 			$result->game = $gameId;
@@ -588,10 +567,10 @@ class Api extends BaseController
         } else {
 
 			$gameId = intval($arrReqData['game']);
-			$pbround_model = new PbRound_Model();
-			$pbround_model->setType($gameId);
+			$modelPbRound = new PbRound_Model();
+			$modelPbRound->setType($gameId);
 
-			$arrRound = $pbround_model->searchList($arrReqData, $arrReqData['page'], $arrReqData['cntper']);
+			$arrRound = $modelPbRound->searchList($arrReqData, $arrReqData['page'], $arrReqData['cntper']);
 			
 			$result->data = $arrRound;
 			$result->game = $gameId;
@@ -684,12 +663,12 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->getByUid($uid);
+			$objMember = $this->modelMember->getByUid($uid);
 
 			$moneyhist_model = new MoneyHist_Model();
 
 			if($objMember->mb_point > 0 ) {
-				$this->member_model->updateAssets($objMember, $objMember->mb_point, 0-$objMember->mb_point);
+				$this->modelMember->updateAssets($objMember, $objMember->mb_point, 0-$objMember->mb_point);
 				$moneyhist_model->registerPointToMoney($objMember, $objMember->mb_point);
 			}			
 
@@ -711,7 +690,7 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->login($uid, $arrReqData['pwd_cur']);
+			$objMember = $this->modelMember->login($uid, $arrReqData['pwd_cur']);
 			
 			if(is_null($objMember)){
 				$result->code = RESULT_FAIL;
@@ -720,7 +699,7 @@ class Api extends BaseController
 				$result->code = RESULT_ERROR;
 				$result->status = STATUS_FAIL;	
 			} else {
-				$this->member_model->updatePwd($uid, $arrReqData['pwd_new']);
+				$this->modelMember->updatePwd($uid, $arrReqData['pwd_new']);
 				$result->status = STATUS_SUCCESS;
 			}
 			
@@ -742,14 +721,14 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->getByUid($uid);
+			$objMember = $this->modelMember->getByUid($uid);
 
 			$charge_model = new Charge_Model();
 
-			if($this->confsite_model->IsMaintain()){
+			if($this->modelConfSite->IsMaintain()){
 				$result->code = RESULT_MAINTAIN;
 				$result->status = STATUS_FAIL;
-			} else if(!$this->member_model->permittedMember($objMember)){
+			} else if(!$this->modelMember->permittedMember($objMember)){
 				$result->code = RESULT_FAIL;
 				$result->status = STATUS_FAIL;
 			} else if(!is_null($charge_model->waitCharge($uid)) ){
@@ -853,19 +832,19 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->getByUid($uid);
-			$objEmp = $this->member_model->getByFid($objMember->mb_emp_fid);
+			$objMember = $this->modelMember->getByUid($uid);
+			$objEmp = $this->modelMember->getByFid($objMember->mb_emp_fid);
 
 			$exchange_model = new Exchange_Model();
 			$moneyhist_model = new MoneyHist_Model();
 
-			if($this->confsite_model->IsMaintain()){
+			if($this->modelConfSite->IsMaintain()){
 				$result->code = RESULT_MAINTAIN;
 				$result->status = STATUS_FAIL;
-			} else if(!$this->member_model->permittedMember($objMember)){
+			} else if(!$this->modelMember->permittedMember($objMember)){
 				$result->code = RESULT_FAIL;
 				$result->status = STATUS_FAIL;
-			} else if(is_null($this->member_model->login_bank($uid, $arrReqData['bank_pwd'])) ){
+			} else if(is_null($this->modelMember->login_bank($uid, $arrReqData['bank_pwd'])) ){
 				$result->code = RESULT_ERROR;		
 				$result->status = STATUS_FAIL;
 			} else if($objMember->mb_money < $arrReqData['amount']){
@@ -878,8 +857,8 @@ class Api extends BaseController
 			}*/ else {
 				$objMember->mb_ech_uid = $objEmp->mb_uid;
 				$objEmp->mb_ech_uid = $objMember->mb_uid;
-				$this->member_model->updateAssets($objMember, 0-$arrReqData['amount']);
-				$this->member_model->updateAssets($objEmp, $arrReqData['amount']);
+				$this->modelMember->updateAssets($objMember, 0-$arrReqData['amount']);
+				$this->modelMember->updateAssets($objEmp, $arrReqData['amount']);
 
 				$moneyhist_model->registerExchange($objMember, $arrReqData['amount']);
 				$moneyhist_model->registerExchangeTo($objEmp, $arrReqData['amount']);
@@ -982,7 +961,7 @@ class Api extends BaseController
         } else {
 			$arrReqData['send_uid'] = $this->session->uid;
 
-			$count = $this->notice_model->searchCount($arrReqData, NOTICE_TYPE_QNA);
+			$count = $this->modelNotice->searchCount($arrReqData, NOTICE_TYPE_QNA);
 
 			$result->data = $count;
 			$result->status = STATUS_SUCCESS;
@@ -1005,7 +984,7 @@ class Api extends BaseController
         } else {
 			$arrReqData['send_uid'] = $this->session->uid;
 
-			$arrNotice = $this->notice_model->searchList($arrReqData, NOTICE_TYPE_QNA, $arrReqData['page'], $arrReqData['cntper']);
+			$arrNotice = $this->modelNotice->searchList($arrReqData, NOTICE_TYPE_QNA, $arrReqData['page'], $arrReqData['cntper']);
 
 			$result->data = $arrNotice;
 			$result->status = STATUS_SUCCESS;
@@ -1028,12 +1007,12 @@ class Api extends BaseController
         } else {
 			$uid = $this->session->uid;
 
-			$objNotice = $this->notice_model->getById($arrReqData['no'], NOTICE_TYPE_QNA);
+			$objNotice = $this->modelNotice->getById($arrReqData['no'], NOTICE_TYPE_QNA);
 			
 			if(is_null($objNotice) || $objNotice->notice_send_uid != $uid){
 				$result->status = STATUS_FAIL;
 			} else {
-				$bResult = $this->notice_model->deleteSendById($arrReqData['no']);
+				$bResult = $this->modelNotice->deleteSendById($arrReqData['no']);
 
 				$result->status = STATUS_SUCCESS;
 			}
@@ -1056,14 +1035,14 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->getByUid($uid);
-			$objEmp = $this->member_model->getByFid($objMember->mb_emp_fid);
+			$objMember = $this->modelMember->getByUid($uid);
+			$objEmp = $this->modelMember->getByFid($objMember->mb_emp_fid);
 			if(is_null($objMember) || is_null($objEmp)){
 				$result->status = STATUS_FAIL;	
 			} else {
 				$objMember->mb_emp_uid = $objEmp->mb_uid;
 
-				$bResult = $this->notice_model->registerQna($arrReqData, $objMember);
+				$bResult = $this->modelNotice->registerQna($arrReqData, $objMember);
 
 				$result->status = STATUS_SUCCESS;
 			}
@@ -1088,8 +1067,8 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->getByUid($uid);
-			$objEmp = $this->member_model->getInfoByFid($objMember->mb_emp_fid);
+			$objMember = $this->modelMember->getByUid($uid);
+			$objEmp = $this->modelMember->getInfoByFid($objMember->mb_emp_fid);
 			if(is_null($objMember) || is_null($objEmp)){
 				$result->status = STATUS_FAIL;	
 			} else {
@@ -1097,7 +1076,7 @@ class Api extends BaseController
 
 				$arrReqData['answer'] = $objEmp->mb_bank_name."   ".$objEmp->mb_bank_owner."   ".$objEmp->mb_bank_num;
 
-				$bResult = $this->notice_model->registerQnaBank($arrReqData, $objMember);
+				$bResult = $this->modelNotice->registerQnaBank($arrReqData, $objMember);
 
 				$result->status = STATUS_SUCCESS;
 			}
@@ -1120,7 +1099,7 @@ class Api extends BaseController
         } else {
 			$arrReqData['recv_uid'] = $this->session->uid;
 
-			$count = $this->notice_model->searchCount($arrReqData, NOTICE_TYPE_MSG);
+			$count = $this->modelNotice->searchCount($arrReqData, NOTICE_TYPE_MSG);
 
 			$result->data = $count;
 			$result->status = STATUS_SUCCESS;
@@ -1143,7 +1122,7 @@ class Api extends BaseController
         } else {
 			$arrReqData['recv_uid'] = $this->session->uid;
 
-			$arrNotice = $this->notice_model->searchList($arrReqData, NOTICE_TYPE_MSG, $arrReqData['page'], $arrReqData['cntper']);
+			$arrNotice = $this->modelNotice->searchList($arrReqData, NOTICE_TYPE_MSG, $arrReqData['page'], $arrReqData['cntper']);
 
 			$result->data = $arrNotice;
 			$result->status = STATUS_SUCCESS;
@@ -1167,12 +1146,12 @@ class Api extends BaseController
         } else {
 			$uid = $this->session->uid;
 			
-			$objNotice = $this->notice_model->getById($arrReqData['no'], NOTICE_TYPE_MSG);
+			$objNotice = $this->modelNotice->getById($arrReqData['no'], NOTICE_TYPE_MSG);
 			
 			if(is_null($objNotice) || $objNotice->notice_recv_uid != $uid){
 				$result->status = STATUS_FAIL;
 			} else {
-				$bResult = $this->notice_model->deleteRecvById($arrReqData['no']);
+				$bResult = $this->modelNotice->deleteRecvById($arrReqData['no']);
 
 				$result->status = STATUS_SUCCESS;
 			}
@@ -1192,15 +1171,15 @@ class Api extends BaseController
             $result->status = STATUS_LOGOUT;		
         } else {
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->getByUid($uid);
+			$objMember = $this->modelMember->getByUid($uid);
 						
 
-			if(!$this->member_model->permittedMember($objMember)){
+			if(!$this->modelMember->permittedMember($objMember)){
 				$result->status = STATUS_FAIL;
 			} else {
 				
-				$arrData['qna'] =  $this->notice_model->waitQna($uid);
-				$arrData['msg'] =  $this->notice_model->waitMsg($uid);
+				$arrData['qna'] =  $this->modelNotice->waitQna($uid);
+				$arrData['msg'] =  $this->modelNotice->waitMsg($uid);
 				
 				$result->data = $arrData;
 				$result->status = STATUS_SUCCESS;
@@ -1218,7 +1197,7 @@ class Api extends BaseController
 
 			$modelFollow = new Follow_Model();
 			$user_id = $this->session->uid;			
-			$objUser = $this->member_model->getByUid($user_id);
+			$objUser = $this->modelMember->getByUid($user_id);
 
 			$objFollow = $modelFollow->getByUser($objUser->mb_fid); 
 			
@@ -1240,20 +1219,20 @@ class Api extends BaseController
 
 			$modelFollow = new Follow_Model();
 			$user_id = $this->session->uid;			
-			$objUser = $this->member_model->getByUid($user_id);
+			$objUser = $this->modelMember->getByUid($user_id);
 			$arrInfo['fl_mb_fid'] = $objUser->mb_fid;
 			$arrInfo['fl_update'] = date("Y-m-d H:i:s");
 
 			$arrReqData['uid'] = trim($arrReqData['uid']);
 			$follower = null;
 			if(strlen($arrReqData['uid']) > 0)
-				$follower = $this->member_model->getByUid($arrReqData['uid']);
+				$follower = $this->modelMember->getByUid($arrReqData['uid']);
 			
-			if(strlen($arrReqData['uid']) > 0 && !$this->member_model->permittedMember($follower)) {
+			if(strlen($arrReqData['uid']) > 0 && !$this->modelMember->permittedMember($follower)) {
 				$arrResult['msg'] = "따라가기 아이디를 정확히 설정해 주세요";
 				$arrResult['status'] = "fail";
 			} else {
-				if($arrReqData['game'] == GAME_POWER_BALL){
+				if($arrReqData['game'] == GAME_PBG_BALL){
 					$arrInfo['fl_pb_uid'] = $arrReqData['uid'];
 					$arrInfo['fl_pb_rate'] = $arrReqData['rate'];
 					$arrInfo['fl_pb_stop'] = $arrReqData['stop'];
@@ -1272,6 +1251,11 @@ class Api extends BaseController
 					$arrInfo['fl_c5_uid'] = $arrReqData['uid'];
 					$arrInfo['fl_c5_rate'] = $arrReqData['rate'];
 					$arrInfo['fl_c5_stop'] = $arrReqData['stop'];
+					$modelFollow->saveByUser($arrInfo);
+				} else if($arrReqData['game'] == GAME_EVOL_BALL){
+					$arrInfo['fl_ev_uid'] = $arrReqData['uid'];
+					$arrInfo['fl_ev_rate'] = $arrReqData['rate'];
+					$arrInfo['fl_ev_stop'] = $arrReqData['stop'];
 					$modelFollow->saveByUser($arrInfo);
 				} 
 	
@@ -1295,10 +1279,10 @@ class Api extends BaseController
 		if(is_login()) {
 			$moneyhist_model = new MoneyHist_Model();
 			$follow_model = new Follow_Model();
-			$confgame_model = new ConfGame_Model();
+			$modelConfGame = new ConfGame_Model();
 
 			$user_id = $this->session->uid;			
-			$objUser = $this->member_model->getByUid($user_id);
+			$objUser = $this->modelMember->getByUid($user_id);
 			
 			$arrFollow = $follow_model->getFollower($arrReqData['game'], $user_id);
 			
@@ -1307,13 +1291,13 @@ class Api extends BaseController
 				$fids[] = $follow->fl_mb_fid;
 			}
 
-			$arrMember = $this->member_model->getByFids($fids);
-			$objConfig = $confgame_model->find($arrReqData['game']);
+			$arrMember = $this->modelMember->getByFids($fids);
+			$objConfig = $modelConfGame->find($arrReqData['game']);
 
 			$iResult = 0;
 			$iBetId = 0;
-			//서버 점검상태 확인
-			if($this->confsite_model->IsMaintain()) {
+			//check maintain
+			if($this->modelConfSite->IsMaintain()) {
 				$iResult = 2;
 			} else if(count($arrMember) < 1){
 				$iResult = 1;
@@ -1323,16 +1307,19 @@ class Api extends BaseController
 				$objBet = null;
 				$pbbet_model = new PbBet_Model();
 
-				if($arrBetData['game'] == GAME_POWER_BALL){							//파워볼 일회차 베팅
+				if($arrBetData['game'] == GAME_PBG_BALL){							//PBG
 					$objBet = $pbbet_model->find($arrReqData['betId']);
 					$arrRoundData = getPbRoundTimes($objConfig);
-				} else if($arrBetData['game'] == GAME_BOGLE_BALL){					//파워볼 일회차 베팅
+				} else if($arrBetData['game'] == GAME_BOGLE_BALL){					//BOGLE
 					$objBet = $pbbet_model->find($arrReqData['betId']);
 					$arrRoundData = getBbRoundTimes($objConfig);
-				} else if($arrBetData['game'] == GAME_EOS5_BALL){					//파워볼 일회차 베팅
+				} else if($arrBetData['game'] == GAME_EOS5_BALL){					//EOS5
 					$objBet = $pbbet_model->find($arrReqData['betId']);
 					$arrRoundData = getPbRoundTimes($objConfig);
-				} else if($arrBetData['game'] == GAME_COIN5_BALL){					//파워볼 일회차 베팅
+				} else if($arrBetData['game'] == GAME_COIN5_BALL){					//COIN5
+					$objBet = $pbbet_model->find($arrReqData['betId']);
+					$arrRoundData = getPbRoundTimes($objConfig);
+				} else if($arrBetData['game'] == GAME_EVOL_BALL){					//EVOL
 					$objBet = $pbbet_model->find($arrReqData['betId']);
 					$arrRoundData = getPbRoundTimes($objConfig);
 				} 
@@ -1353,7 +1340,7 @@ class Api extends BaseController
 
 					foreach($arrMember as $member){
 						$member->emp_state_active = PERMIT_OK;
-						if(!$this->member_model->permittedMember($member)){
+						if(!$this->modelMember->permittedMember($member)){
 							continue;
 						}
 						$rate = findFollowRate($arrBetData['game'], $arrFollow, $member->mb_fid);
@@ -1366,9 +1353,9 @@ class Api extends BaseController
 						}
 
 						if($iResult == 1){
-							$arrEmpRatio = $this->member_model->getEmployeePbRatio($member, $arrBetData['amount']);
+							$arrEmpRatio = $this->modelMember->getEmployeePbRatio($member, $arrBetData['amount']);
 							//베팅에 성공하면 거래내역에 반영,유저머니 변경
-							if($this->member_model->updateAssets($member, 0-$arrBetData['amount'])){
+							if($this->modelMember->updateAssets($member, 0-$arrBetData['amount'])){
 								$iBetId = $pbbet_model->registerBet($arrBetData, $member, $arrEmpRatio);
 								$moneyhist_model->registerMoneyBet($member, $arrBetData);
 							}
@@ -1422,10 +1409,10 @@ class Api extends BaseController
 		
 		if(is_login()) {
 			$moneyhist_model = new MoneyHist_Model();
-			$confgame_model = new ConfGame_Model();
+			$modelConfGame = new ConfGame_Model();
 
 			$user_id = $this->session->uid;			
-			$objUser = $this->member_model->getByUid($user_id);
+			$objUser = $this->modelMember->getByUid($user_id);
 			
 			$pbbet_model = new PbBet_Model();
 
@@ -1440,8 +1427,8 @@ class Api extends BaseController
 					if($objBet->bet_state != BET_WAIT)				//정산완료
 						continue;
 					if($pbbet_model->cancelBet($objBet)){
-						$objMember = $this->member_model->getByUid($objBet->bet_mb_uid);
-						if(!is_null($objMember) && $objBet->bet_money > 0 && $this->member_model->updateAssets($objMember, $objBet->bet_money)){
+						$objMember = $this->modelMember->getByUid($objBet->bet_mb_uid);
+						if(!is_null($objMember) && $objBet->bet_money > 0 && $this->modelMember->updateAssets($objMember, $objBet->bet_money)){
 							$moneyhist_model->registerMoneyCancel($objMember, $objBet->bet_money);
 						}
 					}	

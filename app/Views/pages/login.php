@@ -15,14 +15,14 @@
 	    <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
         <script src="/assets/js/lib/fontawesome.js"></script>
 
-        <script src="/assets/js/util.js?v=1"></script>
+        <script src="/assets/js/util.js?v=3"></script>
     </head>
 
     <body>
         
         <style>
             body {
-                background: #FFF url('/assets/img/login_bg1.jpg') no-repeat center center fixed; 
+                background: #FFF url('/assets/img/login_bg4.jpg') no-repeat center center fixed; 
                 -webkit-background-size: cover; -moz-background-size: cover; -o-background-size: cover; background-size: cover;
             }
 
@@ -41,15 +41,15 @@
                 color: #fff600;
                 text-align: center;
                 text-shadow: 2px 2px 2px #333;
-                font-family: Times New Roman, sans-serif, Arial;
+                font-family: 'Nanum Square', 'GothamLight', 'Times New Roman', 'sans-serif', 'Arial';
             }
         </style>
         <div style="position:absolute; left:calc(50% - 125px); top:calc(50% - 350px); margin: auto; width:250px; border:0px solid red;">
-            <p class="tit">天&nbsp;&nbsp;池</p>
-            <input name="user_id" class="input_login" placeholder="아이디" maxlength="50" type="text" id="user_id" value="">
-            <input name="user_pw" class="input_login" placeholder="비밀번호" maxlength="50" type="password" id="user_pw" value="">
+            <p class="tit" style="margin:30px 0 10px 0; font-size:60px;letter-spacing:10px;line-height:80px;color:#ffbe3e;font-weight:600;">라이온2</p>
+            <input name="user_id" class="input_login" placeholder="아이디" maxlength="50" type="text" id="user_id" value="" onkeypress="onKeypress();">
+            <input name="user_pw" class="input_login" placeholder="비밀번호" maxlength="50" type="password" id="user_pw" value=""  onkeypress="onKeypress();">
             <img id="image_id" name="<?=$captcha?>" src="/download/captcha/<?=$captcha?>.jpg" style="width: 249px; height: 30px; border: 0;" alt=" ">
-            <input name="captcha_word" class="input_login" placeholder="보안문자" maxlength="50" type="text" id="captcha_word">
+            <input name="captcha_word" class="input_login" placeholder="보안문자" maxlength="50" type="text" id="captcha_word"  onkeypress="onKeypress();">
             <button type="button" class="btn btn-info" style="width:250px;" onclick="login();">로그인</button>
         </div>
         <div class="layui-layer-shade" id="layui-layer-shade" times="1" style=" display:none; z-index:90000; background-color:#000; opacity:0.3; filter:alpha(opacity=30);">
@@ -66,7 +66,7 @@
         </div>
     </body>
     <script>
-        function onEnter()
+        function onKeypress()
         {
             if( window.event.keyCode == 13 ) login();
         }

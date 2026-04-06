@@ -1,5 +1,5 @@
 <?php namespace App\Controllers;
-
+use App\Models\ConfGame_Model;
 
 class Main extends BaseController
 {
@@ -28,9 +28,26 @@ class Main extends BaseController
 			$this->response->redirect('/pages/login');			
 		}
 		else {
+            $game = trim(strtoupper($this->request->getVar('gm')));
+            $modelConfGame = new ConfGame_Model();
+			if($game == "EVP")
+				$gameId = GAME_EVO_BALL;
+			else 
+				$gameId = GAME_PBG_BALL;
 
-        	$siteName = $this->confsite_model->getSiteName(); 
-			echo view('main/bet', array("site_name"=>$siteName));		
+			$objConf = $modelConfGame->getById($gameId);
+        	$siteName = $this->modelConfSite->getSiteName(); 
+
+			$info = array(
+				'site_name' => $siteName,
+				'conf_rate' => $objConf,
+			);
+
+			if(array_key_exists("app.bet_panel", $_ENV) && $_ENV['app.bet_panel'] > 0){
+				echo view('main/bet_'.$_ENV['app.bet_panel'], $info);		
+			} else {
+				echo view('main/bet', $info);		
+			}
 		}
 	}
 
@@ -43,10 +60,10 @@ class Main extends BaseController
 		}
 		else {
 			
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 			
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
+            $objMember = $this->modelMember->getByUid($uid);
 
 			echo view('main/sub_header', array("site_name"=>$siteName));
 			echo view('main/bet_list', array("game"=>$objMember->mb_game));		
@@ -63,7 +80,7 @@ class Main extends BaseController
 		}
 		else {
 
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/acc_list');		
@@ -79,10 +96,10 @@ class Main extends BaseController
 		}
 		else {
  
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 			
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
+            $objMember = $this->modelMember->getByUid($uid);
 
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/game_result', array("game"=>$objMember->mb_game));			
@@ -99,7 +116,7 @@ class Main extends BaseController
 		}
 		else {
 
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 			
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/charge');		
@@ -115,7 +132,7 @@ class Main extends BaseController
 		}
 		else {
  
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 			
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/exchange');		
@@ -131,7 +148,7 @@ class Main extends BaseController
 		}
 		else {
  
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/money_log');		
@@ -147,7 +164,7 @@ class Main extends BaseController
 		}
 		else {
 
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 			
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/qna');		
@@ -165,9 +182,9 @@ class Main extends BaseController
 			$notice_id = intval($this->request->getVar('no'));
 
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->getByUid($uid);
+			$objMember = $this->modelMember->getByUid($uid);
 
-			$objNotice = $this->notice_model->getById($notice_id, NOTICE_TYPE_QNA);
+			$objNotice = $this->modelNotice->getById($notice_id, NOTICE_TYPE_QNA);
 			if(is_null($objMember) || is_null($objNotice) ){
 				$objNotice = null;
 			} else if($objNotice->notice_send_uid != $objMember->mb_uid){
@@ -176,10 +193,10 @@ class Main extends BaseController
 				$objNotice->notice_send_name = $objMember->mb_nickname;
 
 				if($objNotice->notice_send_read == 0 && $objNotice->notice_answer_state == 1)
-					$this->notice_model->readById($notice_id, true);
+					$this->modelNotice->readById($notice_id, true);
 			}
 
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/qna_view', array("notice"=>$objNotice));		
@@ -195,7 +212,7 @@ class Main extends BaseController
 		}
 		else {
 
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 			
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/memo');		
@@ -214,19 +231,19 @@ class Main extends BaseController
 			$notice_id = intval($this->request->getVar('no'));
 
 			$uid = $this->session->uid;
-			$objMember = $this->member_model->getByUid($uid);
+			$objMember = $this->modelMember->getByUid($uid);
 
-			$objNotice = $this->notice_model->getById($notice_id, NOTICE_TYPE_MSG);
+			$objNotice = $this->modelNotice->getById($notice_id, NOTICE_TYPE_MSG);
 			if(is_null($objMember) || is_null($objNotice) ){
 				$objNotice = null;
 			} else if($objNotice->notice_recv_uid != $objMember->mb_uid){
 				$objNotice = null;
 			} else {
 				if($objNotice ->notice_recv_read == 0)
-					$this->notice_model->readById($notice_id, false);
+					$this->modelNotice->readById($notice_id, false);
 			}
 
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 			
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/memo_view', array("notice"=>$objNotice));				
@@ -242,7 +259,7 @@ class Main extends BaseController
 		}
 		else {
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
+            $objMember = $this->modelMember->getByUid($uid);
 
 			$objUser = new \StdClass;
 			$objUser->mb_uid = $objMember->mb_uid;
@@ -250,7 +267,7 @@ class Main extends BaseController
 			$objUser->mb_money = $objMember->mb_money;
 			$objUser->mb_point = $objMember->mb_point;
 
-        	$siteName = $this->confsite_model->getSiteName(); 
+        	$siteName = $this->modelConfSite->getSiteName(); 
 			
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/mypage', array("member"=>$objUser));		
@@ -266,8 +283,8 @@ class Main extends BaseController
 		}
 		else {
 			$uid = $this->session->uid;
-            $objMember = $this->member_model->getByUid($uid);
-			$siteName = $this->confsite_model->getSiteName(); 
+            $objMember = $this->modelMember->getByUid($uid);
+			$siteName = $this->modelConfSite->getSiteName(); 
 			
 			echo view('main/sub_header', array("site_name"=>$siteName));		
 			echo view('main/follow');		

@@ -128,3 +128,6 @@ nb-configuration.xml
 public/download/captcha/*
 
 /logs/*
+*.sql
+#SQL files
+#.sql

@@ -7,10 +7,10 @@ $(document).ready(function() {
 function showPage(arrInfo, gameId) {
     let tHtml = "";
 
-    if(gameId == GAME_BOGLE_BALL){
-        tHtml = "<th>일회차</th><th>추첨번호</th><th>결과</th><th>날짜</th>";
-    } else {
+    if(gameId == GAME_PBG_BALL){
         tHtml = "<th>게임회차</th><th>일회차</th><th>추첨번호</th><th>결과</th><th>날짜</th>";
+    } else {
+        tHtml = "<th>일회차</th><th>추첨번호</th><th>결과</th><th>날짜</th>";
     }
     $("#theadRow").html(tHtml);
 
@@ -18,10 +18,7 @@ function showPage(arrInfo, gameId) {
     if (arrInfo != null) {
         for (let idx in arrInfo) {
             tHtml += "<tr>";
-            if (gameId == GAME_COIN5_BALL) {
-                tHtml += "<td class=\"tdDate\" style=\"height:40px;\">" + arrInfo[idx].round_hash + "</td>";
-                tHtml += "<td class=\"tdDate\" >" + arrInfo[idx].round_num + "</td>";
-            } else if(gameId == GAME_POWER_BALL) {
+            if (gameId == GAME_PBG_BALL) {
                 tHtml += "<td class=\"tdDate\" style=\"height:40px;\">" + arrInfo[idx].round_fid + "</td>";
                 tHtml += "<td class=\"tdDate\" >" + arrInfo[idx].round_num + "</td>";
             } else 
@@ -40,10 +37,7 @@ function showPage(arrInfo, gameId) {
                 tHtml += "<td class=\"tdDate\"></td>";
                 tHtml += "<td class=\"tdDate\"></td>";
             }
-
-            if(arrInfo[idx].round_time.length >= 19)
-                tHtml += "<td class=\"tdDate\">" + arrInfo[idx].round_time.substr(0, 17) + "00</td>";
-            else tHtml += "<td class=\"tdDate\">" + arrInfo[idx].round_time + "</td>";
+            tHtml += "<td class=\"tdDate\">" + arrInfo[idx].round_time + "</td>";
             tHtml += "</tr>";
 
         }

@@ -1,6 +1,8 @@
-const GAME_POWER_BALL = 0;
+const GAME_PBG_BALL = 0;
 const GAME_COIN5_BALL = 1;
-const GAME_BOGLE_BALL = 2;
+const GAME_EOS5_BALL = 2;
+const GAME_BOGLE_BALL = 3;
+const GAME_EVOL_BALL = 4;
 
 function showAlert(msg) {
     $('#layui-layer-shade').show();
@@ -206,10 +208,14 @@ function addPageEventListner() {
 //-----------------------------------
 
 function getGameName(gameId) {
-    if (parseInt(gameId) == GAME_POWER_BALL) {
-        return "PBG";
+    if (parseInt(gameId) == GAME_PBG_BALL) {
+        return "PBG파워볼";
+    } else if (parseInt(gameId) == GAME_EVOL_BALL) {
+        return "에볼파워볼";
     } else if (parseInt(gameId) == GAME_COIN5_BALL) {
-        return "코인볼";
+        return "코인파워볼";
+    } else if (parseInt(gameId) == GAME_EOS5_BALL) {
+        return "EOS파워볼";
     } else {
         return "보글볼";
     }
@@ -540,39 +546,39 @@ function getBetTypePrintText(type) {
 function getBetTypeHtml(type) {
     switch (parseInt(type)) {
         case 0:
-            return '<font color=blue>홀</font>';
+            return '일반볼 <font color=blue>홀</font>';
         case 1:
-            return '<font color=red>짝</font>';
+            return '일반볼 <font color=red>짝</font>';
         case 2:
-            return '<font color=blue>언더</font>';
+            return '일반볼 <font color=blue>언더</font>';
         case 3:
-            return '<font color=red>오버</font>';
+            return '일반볼 <font color=red>오버</font>';
         case 4:
-            return '<font color=blue>홀</font> + <font color=blue>언더</font>';
+            return '일반 <font color=blue>홀</font> + <font color=blue>언더</font>';
         case 5:
-            return '<font color=red>짝</font> + <font color=blue>언더</font>';
+            return '일반 <font color=red>짝</font> + <font color=blue>언더</font>';
         case 6:
-            return '<font color=blue>홀</font> + <font color=red>오버</font>';
+            return '일반 <font color=blue>홀</font> + <font color=red>오버</font>';
         case 7:
-            return '<font color=red>짝</font> + <font color=red>오버</font>';
+            return '일반 <font color=red>짝</font> + <font color=red>오버</font>';
         case 8:
-            return '대';
+            return '일반볼 <font color=red>대</font>';
         case 9:
-            return '중';
+            return '일반볼 <font color=green>중</font>';
         case 10:
-            return '소';
+            return '일반볼 <font color=blue>소</font>';
         case 11:
-            return '<font color=blue>홀</font> + 대';
+            return '일반볼 <font color=blue>홀</font> + <font color=deeppink>대</font>';
         case 12:
-            return '<font color=blue>홀</font> + 중';
+            return '일반볼 <font color=blue>홀</font> + <font color=green>중</font>';
         case 13:
-            return '<font color=blue>홀</font> + 소';
+            return '일반볼 <font color=blue>홀</font> + <font color=yellow>소</font>';
         case 14:
-            return '<font color=red>짝</font> + 대';
+            return '일반볼 <font color=red>짝</font> + <font color=deeppink>대</font>';
         case 15:
-            return '<font color=red>짝</font> + 중';
+            return '일반볼 <font color=red>짝</font> + <font color=green>중</font>';
         case 16:
-            return '<font color=red>짝</font> + 소';
+            return '일반볼 <font color=red>짝</font> + <font color=yellow>소</font>';
         case 17:
             return '파워볼 <font color=blue>홀</font>';
         case 18:
@@ -592,20 +598,19 @@ function getBetTypeHtml(type) {
         case 25:
             return '파워 <font color=blue>홀</font> + 일반 <font color=blue>홀</font>';
         case 26:
-            return '파워 <font color=blue>홀</font> + 일반 <font color=red>짝</font>';
-        case 27:
             return '파워 <font color=red>짝</font> + 일반 <font color=blue>홀</font>';
+        case 27:
+            return '파워 <font color=blue>홀</font> + 일반 <font color=red>짝</font>';
         case 28:
             return '파워 <font color=red>짝</font> + 일반 <font color=red>짝</font>';
         case 29:
             return '파워 <font color=blue>언더</font> + 일반 <font color=blue>언더</font>';
         case 30:
-            return '파워 <font color=blue>언더</font> + 일반 <font color=red>오버</font>';
-        case 31:
             return '파워 <font color=red>오버</font> + 일반 <font color=blue>언더</font>';
+        case 31:
+            return '파워 <font color=blue>언더</font> + 일반 <font color=red>오버</font>';
         case 32:
             return '파워 <font color=red>오버</font> + 일반 <font color=red>오버</font>';
-
         case 33:
             return '<font color=blue>홀</font> + <font color=blue>언더</font> + <font color=blue>파워홀</font>';
         case 34:
@@ -715,7 +720,7 @@ function getRoundResultHtml(round_result, mode) {
             break;
         case 5:
             if (round_result == 'L') {
-                tHtml = "<span class=\"spanGreen\">대</span>&nbsp;&nbsp"
+                tHtml = "<span class=\"spanGreen\">대</span>&nbsp;"
             } else if (round_result == 'M') {
                 tHtml = "<span class=\"spanGreen\">중</span>&nbsp;"
             } else if (round_result == 'S') {

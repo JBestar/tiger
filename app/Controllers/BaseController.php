@@ -34,10 +34,10 @@ class BaseController extends Controller
 	protected $helpers = ['url', 'session', 'common_helper'];
 	protected $session ;
 
-	protected $member_model;
-	protected $confsite_model;
-	protected $sess_model;
-	protected $notice_model;
+	protected $modelMember;
+	protected $modelConfSite;
+	protected $modelSess;
+	protected $modelNotice;
 	/**
 	 * Constructor.
 	 */
@@ -55,10 +55,10 @@ class BaseController extends Controller
 		
 		$this->session = session();
 
-		$this->member_model = new Member_Model();
-		$this->confsite_model = new ConfSite_Model();
-		$this->sess_model = new Sess_Model();
-		$this->notice_model = new Notice_Model();
+		$this->modelMember = new Member_Model();
+		$this->modelConfSite = new ConfSite_Model();
+		$this->modelSess = new Sess_Model();
+		$this->modelNotice = new Notice_Model();
 	}
 
 

@@ -9,8 +9,9 @@ class Follow_Model extends Model {
     protected $primaryKey = 'fl_fid';
 
     protected $returnType = 'object'; 
-    protected $allowedFields = ['fl_mb_fid', 'fl_pb_uid', 'fl_bb_uid', 'fl_e5_uid', 'fl_c5_uid', 
-        'fl_pb_stop', 'fl_bb_stop', 'fl_e5_stop', 'fl_c5_stop', 'fl_pb_rate', 'fl_bb_rate', 'fl_e5_rate', 'fl_c5_rate', 'fl_update' ];
+    protected $allowedFields = ['fl_mb_fid', 'fl_pb_uid', 'fl_bb_uid', 'fl_e5_uid', 'fl_c5_uid', 'fl_ev_uid', 
+        'fl_pb_stop', 'fl_bb_stop', 'fl_e5_stop', 'fl_c5_stop', 'fl_ev_stop', 
+        'fl_pb_rate', 'fl_bb_rate', 'fl_e5_rate', 'fl_c5_rate', 'fl_ev_rate', 'fl_update' ];
 
     public function get($fid){
         return $this->find($fid);
@@ -24,7 +25,7 @@ class Follow_Model extends Model {
     public function getFollower($game, $uid){
 
         $where = "";
-        if($game == GAME_POWER_BALL){
+        if($game == GAME_PBG_BALL){
             $where = "fl_pb_uid = '".$uid."' ";
             $where.= " AND fl_pb_stop = '".PERMIT_CANCEL."' ";
         } else if($game == GAME_BOGLE_BALL){
@@ -36,6 +37,9 @@ class Follow_Model extends Model {
         } else if($game == GAME_COIN5_BALL){
             $where = "fl_c5_uid = '".$uid."' ";
             $where.= " AND fl_c5_stop = '".PERMIT_CANCEL."' ";
+        } else if($game == GAME_EVOL_BALL){
+            $where = "fl_ev_uid = '".$uid."' ";
+            $where.= " AND fl_ev_stop = '".PERMIT_CANCEL."' ";
         } else return [];
 
         return $this->where($where)

@@ -41,14 +41,14 @@ class Pages extends BaseController
 		}
 		
 		
-        $siteName = $this->confsite_model->getSiteName();  
+        $siteName = $this->modelConfSite->getSiteName();  
 
 		echo view('pages/login', array("site_name"=>$siteName, "captcha"=>$captcha));		
 		
 	}
 
 	public function logout(){
-		$this->sess_model->deleteByUid($this->session->uid);
+		$this->modelSess->deleteByUid($this->session->uid);
 		$this->session->destroy();
 		$this->response->redirect('/pages/login');
 	}

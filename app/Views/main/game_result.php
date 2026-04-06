@@ -2,13 +2,9 @@
         <div class="divTitle">추첨결과</div>
         <div class="divSearch">
         게임종류 : <select id="selectGameType" style="padding:2px 15px; min-height:24px;" name="selectGameType" onchange="changeGame();">
-				<?php if($game == GAME_BOGLE_BALL) : ?>
-                    <option value="2" selected>보글볼</option>
-                    <option value="1" >코인볼</option>
-                <?php else  : ?>
-                    <option value="2">보글볼</option>
-                    <option value="1" selected>코인볼</option>
-                <?php endif ?>
+                <option value="<?=GAME_PBG_BALL?>" <?=$game==GAME_PBG_BALL?'selected':''?>>파워볼</option>
+                <!-- <option value="<?=GAME_COIN5_BALL?>" <?=$game==GAME_COIN5_BALL?'selected':''?>>코인파워볼</option>
+                <option value="<?=GAME_EOS5_BALL?>" <?=$game==GAME_EOS5_BALL?'selected':''?>>EOS파워볼</option> -->
 			</select>
                 <input type="date" id="inputDateS" name="inputDateS" value="<?php echo date('Y-m-d'); ?>" class="inputDate hasDatepicker">&nbsp;~&nbsp;
                 <input type="date" id="inputDateE" name="inputDateE" value="<?php echo date('Y-m-d'); ?>" class="inputDate hasDatepicker">
@@ -20,7 +16,7 @@
             <table class="default_table">
                 <thead>
                     <tr style="height:50px;" id="theadRow">                        
-				    <?php if($game == GAME_POWER_BALL || $game == GAME_COIN5_BALL) : ?>
+				    <?php if($game == GAME_PBG_BALL) : ?>
                         <th>게임회차</th>
                     <?php endif ?>
                         <th>일회차</th>
@@ -50,6 +46,9 @@
             </table>
         </div>
         
-        <script src="/assets/js/game_result.js?v=1"></script>
-
+        <?php if($_ENV['CI_ENVIRONMENT'] == ENV_PRODUCTION) :?>
+            <script src="/assets/js/game_result.js?v=3"></script>
+        <?php else :?>
+            <script src="/assets/js/game_result.js?v=<?=time();?>"></script>
+        <?php endif ?>
         
