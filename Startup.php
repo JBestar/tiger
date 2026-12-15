@@ -5,6 +5,22 @@
 	include_once('helpers/Logic_Helper.php');
 	include_once('helpers/MY_Helper.php');
 	include_once('ServiceLogic.php');
+
+	// DB 연결이 끊기면 로그를 남기고 종료한다. PM2가 프로세스를 다시 띄운다.
+	function haltIfDbLost($dbConn, $fLog, $startup = false){
+		if (dbIsConnected($dbConn)) {
+			return;
+		}
+		writeLog($fLog, "DB connection lost. ".dbConnErrorText($dbConn)." process exit");
+		if ($fLog) {
+			fflush($fLog);
+			fclose($fLog);
+		}
+		if ($startup) {
+			sleep(50);
+		}
+		exit(1);
+	}
 	
 	//서버가 기동할 동안 대기
 	sleep(3);
@@ -15,13 +31,6 @@
 
 	//자료기지 접속
 	$dbConn = connectDb($arrConfig);
-
-	if ($dbConn->connect_errno) {
-	    echo "Connection failed.". $dbConn->connect_errno;
-	    sleep(50);
-	    die("Connection failed: ");
-		
-	} 
 
 	$tRootDir = dirname(__FILE__);
     
@@ -36,6 +45,8 @@
 
     $fName = date( 'Y-m-d', time());
 	$fLog = fopen($tRootDir."/log/acc_".$fName, "a") ;
+
+	haltIfDbLost($dbConn, $fLog, true);
 
 	sleep(1);
 
@@ -80,6 +91,9 @@
 				writeLog($fLog, $logHead."Log File--".$fName);
 			}
 		}
+
+		haltIfDbLost($dbConn, $fLog);
+
 		if($nHour == 4 && $nMin == 3 && $nSec < 3 ){
 			$tContent = "clear-captcha";
 			writeLog($fLog, $logHead.$tContent);
